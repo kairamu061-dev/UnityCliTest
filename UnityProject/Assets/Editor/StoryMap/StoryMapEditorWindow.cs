@@ -16,8 +16,14 @@ public sealed class StoryMapEditorWindow : EditorWindow
     const string UxmlPath = "Assets/Editor/StoryMap/StoryMapEditorWindow.uxml";
     const string DefaultFolder = "Assets/Data/StoryMaps";
 
-    // Kept across recompiles: CreateGUI rebuilds the window around it.
+    // The window never edits the asset itself: it edits a copy in memory (m_Working, HideFlags.DontSave), and Apply
+    // writes the copy back into the asset and saves it. Both are kept across recompiles, so unsaved edits survive
+    // them; CreateGUI rebuilds the window around the copy.
     [SerializeField] StoryMapAsset m_Map;
+    [SerializeField] StoryMapAsset m_Working;
+    [SerializeField] bool m_Dirty;
+    ToolbarButton m_ApplyButton;
+    ToolbarButton m_RevertButton;
 
     SerializedObject m_Object;
     StoryMapEditorCanvas m_Canvas;
@@ -33,7 +39,12 @@ public sealed class StoryMapEditorWindow : EditorWindow
     VisualElement m_LayerDetail;
     VisualElement m_TrackedBy;
 
+    /// <summary>The map being edited: the asset (or the in-memory map a test passed). It changes only on Apply.</summary>
     public StoryMapAsset Map => m_Map;
+    /// <summary>The copy the canvas and the side panel edit.</summary>
+    public StoryMapAsset Editing => m_Working;
+    /// <summary>True when the copy differs from the map: Apply would change it.</summary>
+    public bool IsDirty => m_Dirty;
     public StoryMapEditorCanvas Canvas => m_Canvas;
     public List<StoryMapIssue> Issues { get; private set; } = new List<StoryMapIssue>();
     public int SelectedStage => m_Canvas?.SelectedStage ?? -1;
@@ -43,17 +54,97 @@ public sealed class StoryMapEditorWindow : EditorWindow
     public static StoryMapEditorWindow Open()
     {
         var window = GetWindow<StoryMapEditorWindow>();
-        window.titleContent = new GUIContent("Story Map Editor");
         window.minSize = new Vector2(900, 480);
+        window.UpdateTitle();
         return window;
     }
 
+    /// <summary>Opens <paramref name="map"/>; with unsaved edits to another map, asks first what to do with them.</summary>
     public static StoryMapEditorWindow Open(StoryMapAsset map)
     {
         var window = Open();
-        window.SetMap(map);
+        window.SwitchTo(map);
         return window;
     }
+
+    /// <summary>Shows another map, after asking about unsaved edits (save / discard / cancel). False when cancelled.</summary>
+    public bool SwitchTo(StoryMapAsset map)
+    {
+        if (map == m_Map)
+            return true;
+        if (m_Dirty)
+        {
+            var choice = EditorUtility.DisplayDialogComplex("Story Map Editor",
+                $"「{m_Map.name}」に保存していない変更があります。", "保存して開く", "キャンセル", "保存せずに開く");
+            if (choice == 1)
+            {
+                m_MapField?.SetValueWithoutNotify(m_Map);
+                return false;
+            }
+            if (choice == 0)
+                Apply();
+        }
+        SetMap(map);
+        return true;
+    }
+
+    // ---- Apply / Revert ----
+
+    /// <summary>Writes the edited copy into the map and saves the asset. One Undo step on the map.</summary>
+    public void Apply()
+    {
+        if (m_Map == null || m_Working == null || !m_Dirty)
+            return;
+        Undo.RecordObject(m_Map, "ストーリーマップを保存");
+        // JsonUtility copies the script's fields only, never the object's name or hide flags.
+        JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(m_Working), m_Map);
+        EditorUtility.SetDirty(m_Map);
+        if (EditorUtility.IsPersistent(m_Map))
+            AssetDatabase.SaveAssetIfDirty(m_Map);
+        RefreshDirty();
+    }
+
+    /// <summary>Throws the edits away: the copy goes back to the map as it is saved.</summary>
+    public void Revert()
+    {
+        if (m_Map == null || m_Working == null)
+            return;
+        Undo.RegisterCompleteObjectUndo(m_Working, "変更を破棄");
+        JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(m_Map), m_Working);
+        m_Object.Update();
+        OnDataChanged();
+    }
+
+    // Closing the window (or Unity) with unsaved edits: Unity asks, and calls this for "Save".
+    public override void SaveChanges()
+    {
+        Apply();
+        base.SaveChanges();
+    }
+
+    void OnDestroy() => DestroyWorkingCopy();
+
+    void DestroyWorkingCopy()
+    {
+        if (m_Working == null)
+            return;
+        Undo.ClearUndo(m_Working);
+        DestroyImmediate(m_Working);
+        m_Working = null;
+    }
+
+    // Dirty is "the copy differs from the map", so undoing back to the saved state is clean again.
+    void RefreshDirty()
+    {
+        m_Dirty = m_Map != null && m_Working != null && JsonUtility.ToJson(m_Working) != JsonUtility.ToJson(m_Map);
+        hasUnsavedChanges = m_Dirty;
+        saveChangesMessage = m_Map != null ? $"「{m_Map.name}」の変更を保存しますか？" : "";
+        m_ApplyButton?.SetEnabled(m_Dirty);
+        m_RevertButton?.SetEnabled(m_Dirty);
+        UpdateTitle();
+    }
+
+    void UpdateTitle() => titleContent = new GUIContent(m_Dirty ? "Story Map Editor *" : "Story Map Editor");
 
     [OnOpenAsset]
     static bool OnOpenAsset(EntityId entityId, int line)
@@ -91,8 +182,12 @@ public sealed class StoryMapEditorWindow : EditorWindow
         m_Canvas.PointSelected += _ => m_Canvas.Rebuild();
 
         m_MapField.objectType = typeof(StoryMapAsset);
-        m_MapField.RegisterValueChangedCallback(evt => SetMap(evt.newValue as StoryMapAsset));
+        m_MapField.RegisterValueChangedCallback(evt => SwitchTo(evt.newValue as StoryMapAsset));
         root.Q<ToolbarButton>("new-map").clicked += CreateMapWithDialog;
+        m_ApplyButton = root.Q<ToolbarButton>("apply");
+        m_ApplyButton.clicked += Apply;
+        m_RevertButton = root.Q<ToolbarButton>("revert");
+        m_RevertButton.clicked += Revert;
         root.Q<Button>("point-delete").clicked += () =>
         {
             if (m_Canvas.SelectedLayer >= 0 && m_Canvas.SelectedPoint >= 0)
@@ -116,11 +211,12 @@ public sealed class StoryMapEditorWindow : EditorWindow
         m_LayerList.bindItem = (element, index) =>
         {
             element.Q<Label>("label").text = LayerLabel(index);
-            if (m_Map != null && index < m_Map.terrain.Count)
-                element.Q("swatch").style.backgroundColor = m_Map.terrain[index].color;
+            if (m_Working != null && index < m_Working.terrain.Count)
+                element.Q("swatch").style.backgroundColor = m_Working.terrain[index].color;
         };
 
-        SetMap(m_Map);
+        // After a recompile the copy is still there, with any unsaved edits: show it again instead of a fresh copy.
+        ShowWorkingCopy();
     }
 
     static void SetUpList(ListView list, System.Func<int, string> label, System.Action selectionChanged,
@@ -135,13 +231,32 @@ public sealed class StoryMapEditorWindow : EditorWindow
         list.itemsAdded += added;
     }
 
-    /// <summary>Shows a map (an asset, or an in-memory one in tests). Every edit goes through its SerializedObject.</summary>
+    /// <summary>
+    /// Shows a map (an asset, or an in-memory one in tests) without asking: unsaved edits to the previous one are
+    /// dropped. The window edits a copy of it; every edit goes through the copy's SerializedObject.
+    /// </summary>
     public void SetMap(StoryMapAsset map)
     {
+        DestroyWorkingCopy();
         m_Map = map;
+        if (map != null)
+        {
+            m_Working = Instantiate(map);
+            m_Working.name = map.name;
+            m_Working.hideFlags = HideFlags.DontSave;
+        }
+        ShowWorkingCopy();
+    }
+
+    void ShowWorkingCopy()
+    {
+        var map = m_Working;
         if (m_Canvas == null)
+        {
+            RefreshDirty();
             return;
-        m_MapField.SetValueWithoutNotify(map);
+        }
+        m_MapField.SetValueWithoutNotify(m_Map);
         if (m_TrackedBy != null)
             m_TrackedBy.Unbind();
         m_MapSettings.Clear();
@@ -159,6 +274,7 @@ public sealed class StoryMapEditorWindow : EditorWindow
             m_StageList.Unbind();
             m_LayerList.Unbind();
             RefreshIssues();
+            RefreshDirty();
             return;
         }
 
@@ -184,16 +300,17 @@ public sealed class StoryMapEditorWindow : EditorWindow
 
     void OnDataChanged()
     {
-        if (m_Object == null || m_Map == null)
+        if (m_Object == null || m_Working == null)
             return;
         m_Object.Update();
-        if (m_Canvas.SelectedStage >= m_Map.stages.Count)
-            m_Canvas.SelectedStage = m_Map.stages.Count - 1;
-        if (m_Canvas.SelectedLayer >= m_Map.terrain.Count)
+        if (m_Canvas.SelectedStage >= m_Working.stages.Count)
+            m_Canvas.SelectedStage = m_Working.stages.Count - 1;
+        if (m_Canvas.SelectedLayer >= m_Working.terrain.Count)
             m_Canvas.SelectedLayer = -1;
-        if (m_Canvas.SelectedLayer >= 0 && m_Canvas.SelectedPoint >= m_Map.terrain[m_Canvas.SelectedLayer].points.Count)
+        if (m_Canvas.SelectedLayer >= 0 && m_Canvas.SelectedPoint >= m_Working.terrain[m_Canvas.SelectedLayer].points.Count)
             m_Canvas.SelectedPoint = -1;
         RefreshIssues();
+        RefreshDirty();
         m_Canvas.Rebuild();
         m_StageList.RefreshItems();
         m_LayerList.RefreshItems();
@@ -201,16 +318,16 @@ public sealed class StoryMapEditorWindow : EditorWindow
 
     void RefreshIssues()
     {
-        Issues = m_Map != null ? StoryMapValidator.Validate(m_Map) : new List<StoryMapIssue>();
+        Issues = m_Working != null ? StoryMapValidator.Validate(m_Working) : new List<StoryMapIssue>();
         m_Canvas.StagesWithIssues.Clear();
         foreach (var issue in Issues)
             if (issue.StageIndex >= 0)
                 m_Canvas.StagesWithIssues.Add(issue.StageIndex);
         m_Issues.Clear();
-        m_IssueCount.text = m_Map == null ? "" : Issues.Count == 0 ? "問題なし" : $"問題 {Issues.Count} 件";
+        m_IssueCount.text = m_Working == null ? "" : Issues.Count == 0 ? "問題なし" : $"問題 {Issues.Count} 件";
         m_IssueCount.EnableInClassList("sme-issue-count--ok", Issues.Count == 0);
         m_IssueCount.EnableInClassList("sme-issue-count--bad", Issues.Count > 0);
-        if (m_Map == null)
+        if (m_Working == null)
             return;
         if (Issues.Count == 0)
         {
@@ -246,7 +363,7 @@ public sealed class StoryMapEditorWindow : EditorWindow
         var index = m_StageList.selectedIndex;
         m_Canvas.SelectedStage = index;
         m_StageDetail.Clear();
-        if (m_Object != null && index >= 0 && index < m_Map.stages.Count)
+        if (m_Object != null && index >= 0 && index < m_Working.stages.Count)
         {
             var property = m_Object.FindProperty("stages").GetArrayElementAtIndex(index);
             property.isExpanded = true;
@@ -263,7 +380,7 @@ public sealed class StoryMapEditorWindow : EditorWindow
         m_Canvas.SelectedLayer = index;
         m_Canvas.SelectedPoint = -1;
         m_LayerDetail.Clear();
-        if (m_Object != null && index >= 0 && index < m_Map.terrain.Count)
+        if (m_Object != null && index >= 0 && index < m_Working.terrain.Count)
         {
             var property = m_Object.FindProperty("terrain").GetArrayElementAtIndex(index);
             property.isExpanded = true;
@@ -295,13 +412,13 @@ public sealed class StoryMapEditorWindow : EditorWindow
     };
 
     string StageLabel(int index) =>
-        m_Map != null && index < m_Map.stages.Count ? $"{index + 1}. {m_Map.stages[index].title}" : "";
+        m_Working != null && index < m_Working.stages.Count ? $"{index + 1}. {m_Working.stages[index].title}" : "";
 
     string LayerLabel(int index)
     {
-        if (m_Map == null || index >= m_Map.terrain.Count)
+        if (m_Working == null || index >= m_Working.terrain.Count)
             return "";
-        var layer = m_Map.terrain[index];
+        var layer = m_Working.terrain[index];
         return $"{index + 1}. {KindLabel(layer.kind)}（{layer.points.Count} 点）";
     }
 
@@ -358,7 +475,7 @@ public sealed class StoryMapEditorWindow : EditorWindow
         var path = EditorUtility.SaveFilePanelInProject("新規ストーリーマップ", "NewStoryMap", "asset",
             "保存先を選んでください。作ったマップはカタログに追加され、ゲームに表示されます。", DefaultFolder);
         if (!string.IsNullOrEmpty(path))
-            SetMap(CreateMap(path));
+            SwitchTo(CreateMap(path));
     }
 
     /// <summary>

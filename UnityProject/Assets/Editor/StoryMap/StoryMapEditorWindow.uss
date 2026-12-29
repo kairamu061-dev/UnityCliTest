@@ -196,3 +196,10 @@
     border-width: 1px;
     border-color: rgb(20, 20, 20);
 }
+
+/* Apply stands out while there is something to save. */
+.sme-apply:enabled {
+    color: #ffffff;
+    background-color: #2f6db5;
+    -unity-font-style: bold;
+}

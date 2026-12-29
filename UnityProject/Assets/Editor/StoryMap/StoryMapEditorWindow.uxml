@@ -5,6 +5,8 @@
             <uie:Toolbar class="sme-toolbar">
                 <uie:ObjectField name="map-field" class="sme-map-field" />
                 <uie:ToolbarButton name="new-map" text="新規マップ…" />
+                <uie:ToolbarButton name="apply" text="Apply（保存）" tooltip="編集した内容をアセットに書き込んで保存します" class="sme-apply" />
+                <uie:ToolbarButton name="revert" text="Revert（破棄）" tooltip="保存していない変更を捨てて、保存されている状態に戻します" />
                 <uie:ToolbarSpacer class="sme-spacer" />
                 <ui:Label name="issue-count" class="sme-issue-count" />
             </uie:Toolbar>
