@@ -4,6 +4,8 @@
     <ui:Style src="UnitList.uss" />
     <ui:Style src="Formation.uss" />
     <ui:Template name="SlotCard" src="SlotCard.uxml" />
+    <ui:Template name="UnitViewDialog" src="UnitViewDialog.uxml" />
+    <ui:Style src="UnitViewDialog.uss" />
     <ui:VisualElement name="screen" class="app-root unit-list-screen">
         <ui:VisualElement name="screen-header" class="screen-header motion-enter">
             <ui:Button name="back-button" text="戻る" class="back-button" />
@@ -30,17 +32,11 @@
         <ui:VisualElement name="screen-body" class="unit-list-body motion-enter">
             <ui:VisualElement class="list-pane">
                 <ui:VisualElement class="toolbar">
-                    <ui:VisualElement name="filter-bar" class="segmented">
-                        <ui:Button name="filter-all" text="すべて" class="segmented-button" />
-                        <ui:Button name="filter-guardian" text="ガーディアン" class="segmented-button" />
-                        <ui:Button name="filter-striker" text="ストライカー" class="segmented-button" />
-                        <ui:Button name="filter-caster" text="キャスター" class="segmented-button" />
-                        <ui:Button name="filter-healer" text="ヒーラー" class="segmented-button" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="sort-bar" class="segmented">
-                        <ui:Button name="sort-power" text="戦力順" class="segmented-button" />
-                        <ui:Button name="sort-level" text="レベル順" class="segmented-button" />
-                        <ui:Button name="sort-rarity" text="レア度順" class="segmented-button" />
+                    <ui:Label name="filter-summary" class="filter-summary" />
+                    <ui:VisualElement class="toolbar__actions">
+                        <ui:Button name="open-filter" text="絞り込み" class="view-button" />
+                        <ui:Button name="open-sort" class="view-button view-button--sort" />
+                        <ui:Button name="toggle-order" class="view-button order-button" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:ListView name="unit-list" class="unit-list unit-grid" fixed-item-height="244" virtualization-method="FixedHeight" selection-type="None" />
@@ -78,6 +74,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Instance template="UnitViewDialog" name="view-dialog-host" class="view-dialog-host" picking-mode="Ignore" />
         <ui:VisualElement name="drag-layer" class="drag-layer" picking-mode="Ignore">
             <ui:Label name="formation-toast" class="formation-toast" picking-mode="Ignore" />
         </ui:VisualElement>

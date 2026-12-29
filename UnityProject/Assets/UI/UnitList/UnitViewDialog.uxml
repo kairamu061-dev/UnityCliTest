@@ -1,0 +1,55 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The sort and filter window. The choice buttons are made in UnitViewDialog.cs from the enums. -->
+    <ui:VisualElement name="view-dialog" class="view-dialog">
+        <ui:VisualElement name="view-dialog-backdrop" class="view-dialog__backdrop" />
+        <ui:VisualElement name="view-dialog-window" class="view-dialog__window">
+            <ui:VisualElement class="view-dialog__titlebar">
+                <ui:Label text="並び替え・絞り込み" class="view-dialog__title" />
+                <ui:Button name="view-dialog-close" text="×" class="view-dialog__close" />
+            </ui:VisualElement>
+            <ui:TabView name="view-tabs" class="view-tabs">
+                <ui:Tab name="tab-sort" label="並び替え">
+                    <ui:Label text="並び替えの項目" class="view-dialog__section" />
+                    <ui:VisualElement name="sort-keys" class="choice-grid" />
+                    <ui:Label text="順番" class="view-dialog__section" />
+                    <ui:VisualElement class="choice-grid">
+                        <ui:Button name="order-desc" text="降順（大きい順）" class="choice choice--wide" />
+                        <ui:Button name="order-asc" text="昇順（小さい順）" class="choice choice--wide" />
+                    </ui:VisualElement>
+                </ui:Tab>
+                <ui:Tab name="tab-filter" label="絞り込み">
+                    <ui:VisualElement class="filter-group">
+                        <ui:VisualElement class="filter-group__header">
+                            <ui:Label text="ロール" class="view-dialog__section" />
+                            <ui:Button name="roles-all" text="すべて選択" class="mini-button" />
+                            <ui:Button name="roles-none" text="すべて解除" class="mini-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="filter-roles" class="choice-grid" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="filter-group">
+                        <ui:VisualElement class="filter-group__header">
+                            <ui:Label text="属性" class="view-dialog__section" />
+                            <ui:Button name="elements-all" text="すべて選択" class="mini-button" />
+                            <ui:Button name="elements-none" text="すべて解除" class="mini-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="filter-elements" class="choice-grid" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="filter-group">
+                        <ui:VisualElement class="filter-group__header">
+                            <ui:Label text="レア度" class="view-dialog__section" />
+                            <ui:Button name="rarities-all" text="すべて選択" class="mini-button" />
+                            <ui:Button name="rarities-none" text="すべて解除" class="mini-button" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="filter-rarities" class="choice-grid" />
+                    </ui:VisualElement>
+                </ui:Tab>
+            </ui:TabView>
+            <ui:VisualElement class="view-dialog__footer">
+                <ui:Label name="view-dialog-result" class="view-dialog__result" />
+                <ui:Button name="view-dialog-reset" text="初期設定に戻す" class="dialog-button" />
+                <ui:Button name="view-dialog-cancel" text="キャンセル" class="dialog-button" />
+                <ui:Button name="view-dialog-apply" text="決定" class="dialog-button dialog-button--primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

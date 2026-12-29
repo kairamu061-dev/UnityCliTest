@@ -16,6 +16,8 @@ public class DebugStatsOverlayTest
         var overlay = DebugStatsOverlay.Instance;
         Assert.That(overlay, Is.Not.Null, "the overlay should create itself in the Editor");
         Assert.That(overlay.gameObject.scene.name, Is.EqualTo("DontDestroyOnLoad"));
+        Assert.That(overlay.Visible, Is.False, "off by default (F3 shows it)");
+        Assert.That(overlay.Root.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
         overlay.SetVisible(true);
         yield return new WaitForSeconds(0.6f);
 
@@ -74,6 +76,5 @@ public class DebugStatsOverlayTest
         overlay.SetVisible(false);
         yield return null;
         Assert.That(overlay.Root.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-        overlay.SetVisible(true);
     }
 }

@@ -36,7 +36,8 @@ public sealed class DebugStatsOverlay : MonoBehaviour
     float m_NextRefresh;
 
     public static DebugStatsOverlay Instance { get; private set; }
-    public bool Visible { get; private set; } = true;
+    /// <summary>Off by default; F3 shows it.</summary>
+    public bool Visible { get; private set; }
     public VisualElement Root => m_Root;
 
     /// <summary>The values shown last refresh; for tests and tools.</summary>

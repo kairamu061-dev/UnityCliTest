@@ -120,7 +120,7 @@ public class UnitListMotionTest : RuntimeUITestFixture
         yield return Filmstrip("select", () => m_Screen.SelectUnit(ssr.Id), 0, 80, 160, 320, 640);
         yield return Filmstrip("shine", () => { }, 0, UnitListScreenController.ShineIntervalMs + 150, 200, 200, 300);
 
-        DebugStatsOverlay.Instance?.SetVisible(true);
+        DebugStatsOverlay.Instance?.SetVisible(false); // back to the default (off)
 
         Object.Destroy(go);
         Object.Destroy(m_Camera.gameObject);

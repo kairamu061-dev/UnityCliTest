@@ -156,7 +156,7 @@ public class FormationDragTest : RuntimeUITestFixture
         // Reset clears the formation for the other tests.
         m_Screen.ResetState();
         Assert.That(formation.Count, Is.EqualTo(0));
-        DebugStatsOverlay.Instance?.SetVisible(true);
+        DebugStatsOverlay.Instance?.SetVisible(false); // back to the default (off)
         Object.Destroy(go);
         Object.Destroy(m_Camera.gameObject);
     }

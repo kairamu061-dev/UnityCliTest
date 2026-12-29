@@ -68,7 +68,7 @@ public class UiFxLayeringTest
         Assert.That(behindAround, Is.GreaterThan(50), "the particles behind the sign should be visible around it");
         Assert.That(behindOnSign, Is.LessThan(behindAround * 0.05f), "the sign should hide most particles behind it");
         Object.Destroy(shot);
-        DebugStatsOverlay.Instance?.SetVisible(true);
+        DebugStatsOverlay.Instance?.SetVisible(false); // back to the default (off)
     }
 
     static RectInt PanelToScreen(Rect panelRect, float scale, int screenHeight)

@@ -1,0 +1,350 @@
+/* ---- Toolbar: the buttons that open the sort and filter window ---- */
+.toolbar {
+    align-items: center;
+}
+
+.filter-summary {
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-dim);
+}
+
+.filter-summary--active {
+    color: var(--color-light);
+}
+
+.toolbar__actions {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.app-root .view-button {
+    margin: 0 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+/* 絞り込み while something is filtered out: the button keeps a highlighted border. */
+.app-root .view-button.view-button--active {
+    color: var(--color-light);
+    border-color: var(--color-light);
+}
+
+.app-root .order-button {
+    min-width: 88px;
+}
+
+/* ---- The window ---- */
+.view-dialog-host {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.view-dialog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.view-dialog__backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(4, 6, 10, 0.72);
+}
+
+.view-dialog__window {
+    width: 920px;
+    max-height: 92%;
+    background-color: var(--color-panel);
+    border-width: 2px;
+    border-color: var(--color-border);
+    border-radius: 12px;
+    overflow: hidden;
+    scale: 1 1;
+    transition-property: scale, translate;
+    transition-duration: 260ms;
+    transition-timing-function: ease-out-back;
+}
+
+.view-dialog--hidden {
+    opacity: 0;
+}
+
+.view-dialog--hidden .view-dialog__window {
+    scale: 0.92 0.92;
+    translate: 0 16px;
+}
+
+.view-dialog__titlebar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    background-color: var(--color-panel-raised);
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.view-dialog__title {
+    font-size: 26px;
+    -unity-font-style: bold;
+}
+
+.app-root .view-dialog__close {
+    position: absolute;
+    right: var(--space-3);
+    top: 10px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 26px;
+    color: var(--color-text-dim);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 22px;
+}
+
+/* ---- Tabs (TabView): two wide headers with an underline on the active one ---- */
+.view-tabs .unity-tab-view__header-container {
+    flex-direction: row;
+    padding: var(--space-4) var(--space-5) 0 var(--space-5);
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.view-tabs .unity-tab__header {
+    /* The header row scrolls sideways, so flex-grow can't stretch the headers: half the window each. */
+    width: 420px;
+    flex-shrink: 0;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.view-tabs .unity-tab__header-label {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--color-text-dim);
+    margin: 0;
+    padding: 0;
+}
+
+.view-tabs .unity-tab__header:hover .unity-tab__header-label {
+    color: var(--color-text);
+}
+
+.view-tabs .unity-tab__header:checked .unity-tab__header-label {
+    color: var(--color-accent);
+}
+
+.view-tabs .unity-tab__header-underline {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 0;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.view-tabs .unity-tab__header:checked .unity-tab__header-underline {
+    background-color: var(--color-accent);
+}
+
+/* The 絞り込み header turns yellow while the draft filters something out. */
+.view-tabs .view-tabs__header--filtered .unity-tab__header-label {
+    color: var(--color-light);
+}
+
+.view-tabs .unity-tab__content-container {
+    padding: var(--space-4) var(--space-6) var(--space-5) var(--space-6);
+}
+
+.view-dialog__section {
+    margin: var(--space-4) 0 var(--space-3) 0;
+    font-size: var(--font-body);
+    -unity-font-style: bold;
+    color: var(--color-text-dim);
+}
+
+/* ---- Choices: sort keys, order, and filter values ---- */
+.choice-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.app-root .choice {
+    width: 200px;
+    height: 56px;
+    margin: 0 var(--space-3) var(--space-3) 0;
+    padding: 0 var(--space-3);
+    font-size: 20px;
+    color: var(--color-text-dim);
+    background-color: var(--color-panel-raised);
+    border-width: 2px;
+    border-color: var(--color-border);
+    border-radius: 8px;
+}
+
+.app-root .choice--wide {
+    width: 412px;
+}
+
+.app-root .choice.is-selected,
+.app-root .choice.is-selected:hover {
+    color: var(--color-text);
+    background-color: var(--color-row-selected);
+    border-color: var(--color-accent);
+}
+
+.app-root .choice--with-dot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.choice__dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    margin-right: var(--space-3);
+    padding: 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #ffffff;
+    background-color: var(--color-scroll-thumb);
+    flex-shrink: 0;
+}
+
+.choice__text {
+    margin: 0;
+    padding: 0;
+}
+
+/* An unselected filter value is dimmed, so what will be shown stands out. */
+.app-root .choice .choice__dot {
+    opacity: 0.35;
+}
+
+.app-root .choice.is-selected .choice__dot {
+    opacity: 1;
+}
+
+.app-root .choice--rarity-4.is-selected { border-color: var(--color-rarity-4); color: var(--color-rarity-4); }
+.app-root .choice--rarity-3.is-selected { border-color: var(--color-rarity-3); color: var(--color-rarity-3); }
+.app-root .choice--rarity-2.is-selected { border-color: var(--color-rarity-2); color: var(--color-rarity-2); }
+.app-root .choice--rarity-1.is-selected { border-color: var(--color-rarity-1); color: var(--color-rarity-1); }
+
+.filter-group__header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.filter-group__header .view-dialog__section {
+    flex-grow: 1;
+}
+
+.app-root .mini-button {
+    margin: 0 0 0 var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+/* ---- Footer ---- */
+.view-dialog__footer {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-4) var(--space-6);
+    background-color: var(--color-panel-raised);
+    border-top-width: 1px;
+    border-color: var(--color-border);
+}
+
+.view-dialog__result {
+    flex-grow: 1;
+    font-size: var(--font-body);
+    color: var(--color-text-dim);
+}
+
+.view-dialog__result--empty {
+    color: var(--color-fire);
+}
+
+.app-root .dialog-button {
+    min-width: 150px;
+    height: 52px;
+    margin: 0 0 0 var(--space-3);
+    font-size: 20px;
+    color: var(--color-text);
+    background-color: var(--color-panel);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 8px;
+}
+
+.app-root .dialog-button--primary {
+    -unity-font-style: bold;
+    color: var(--color-accent-text);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.app-root .dialog-button--primary:hover {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent-hover);
+}
+
+.app-root .dialog-button--primary:disabled {
+    opacity: 0.4;
+}
+
+.choice__dot--role {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent);
+}
+
+
+/* Both tabs get the same height, so the window doesn't jump when switching. */
+.view-tabs .unity-tab__content-container {
+    min-height: 470px;
+}
+
+/* .choice__dot sets a neutral background; the element colors need the higher specificity. */
+.choice__dot.element--fire { background-color: var(--color-fire); }
+.choice__dot.element--water { background-color: var(--color-water); }
+.choice__dot.element--wind { background-color: var(--color-wind); }
+.choice__dot.element--earth { background-color: var(--color-earth); }
+.choice__dot.element--light { background-color: var(--color-light); }
+.choice__dot.element--dark { background-color: var(--color-dark); }

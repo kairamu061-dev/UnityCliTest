@@ -4,7 +4,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public enum UnitSortKey { Power, Level, Rarity }
 
 /// <summary>The unit list screen: filter and sort bar, the list, and a detail pane.</summary>
 [RequireComponent(typeof(PanelRenderer))]
@@ -29,8 +28,10 @@ public sealed class UnitListScreenController : MonoBehaviour, IUnitRosterTarget
 
     public VisualElement Root { get; private set; }
     public UnitGridPresenter List { get; private set; }
-    public UnitSortKey SortKey { get; private set; } = UnitSortKey.Power;
-    public UnitRole? RoleFilter { get; private set; }
+    /// <summary>The sort and filter in use. Change it through SetViewSettings or the window.</summary>
+    public UnitViewSettings ViewSettings { get; } = new UnitViewSettings();
+    public UnitSortKey SortKey => ViewSettings.SortKey;
+    public UnitViewDialog ViewDialog { get; private set; }
     public UnitData Selected => List?.Selected;
     public Formation Formation { get; private set; }
     public FormationBar FormationBar { get; private set; }
@@ -71,14 +72,11 @@ public sealed class UnitListScreenController : MonoBehaviour, IUnitRosterTarget
         List = new UnitGridPresenter(Root.Q<ListView>("unit-list"), cardTemplate, FormationBar.AttachToRow);
         List.SelectionChanged += OnSelectionChanged;
 
-        Wire("sort-power", () => SetSort(UnitSortKey.Power));
-        Wire("sort-level", () => SetSort(UnitSortKey.Level));
-        Wire("sort-rarity", () => SetSort(UnitSortKey.Rarity));
-        Wire("filter-all", () => SetRoleFilter(null));
-        Wire("filter-guardian", () => SetRoleFilter(UnitRole.Guardian));
-        Wire("filter-striker", () => SetRoleFilter(UnitRole.Striker));
-        Wire("filter-caster", () => SetRoleFilter(UnitRole.Caster));
-        Wire("filter-healer", () => SetRoleFilter(UnitRole.Healer));
+        ViewDialog = new UnitViewDialog(root, s => s.Apply(m_AllUnits).Count(), SetViewSettings, Track);
+        root.Q("view-dialog-host").pickingMode = PickingMode.Ignore;
+        Wire("open-sort", () => ViewDialog.Open(ViewSettings, UnitViewDialog.Page.Sort));
+        Wire("open-filter", () => ViewDialog.Open(ViewSettings, UnitViewDialog.Page.Filter));
+        Wire("toggle-order", ToggleOrder);
 
         m_RowIntroPending = true;
         m_ShineLoop = Root.schedule.Execute(RunShine).Every(ShineIntervalMs);
@@ -114,24 +112,34 @@ public sealed class UnitListScreenController : MonoBehaviour, IUnitRosterTarget
 
     public void SetSort(UnitSortKey key)
     {
-        SortKey = key;
+        var settings = ViewSettings.Clone();
+        settings.SortKey = key;
+        SetViewSettings(settings);
+    }
+
+    /// <summary>Applies a sort and filter (the window calls this on 決定).</summary>
+    public void SetViewSettings(UnitViewSettings settings)
+    {
+        ViewSettings.CopyFrom(settings);
         ApplyView();
+        List?.ScrollToIndex(0);
         PlayRowStagger();
     }
 
-    public void SetRoleFilter(UnitRole? role)
+    /// <summary>The quick 降順/昇順 button next to 並び替え.</summary>
+    public void ToggleOrder()
     {
-        RoleFilter = role;
-        ApplyView();
-        PlayRowStagger();
+        var settings = ViewSettings.Clone();
+        settings.Descending = !settings.Descending;
+        SetViewSettings(settings);
     }
 
     public bool SelectUnit(int unitId) => List != null && List.Select(unitId);
 
     public void ResetState()
     {
-        SortKey = UnitSortKey.Power;
-        RoleFilter = null;
+        ViewSettings.CopyFrom(new UnitViewSettings());
+        ViewDialog?.Close();
         if (List == null)
             return;
         Formation.Clear();
@@ -159,26 +167,10 @@ public sealed class UnitListScreenController : MonoBehaviour, IUnitRosterTarget
         if (List == null)
             return;
 
-        IEnumerable<UnitData> view = m_AllUnits;
-        if (RoleFilter.HasValue)
-            view = view.Where(u => u.Role == RoleFilter.Value);
-        view = SortKey switch
-        {
-            UnitSortKey.Level => view.OrderByDescending(u => u.Level).ThenBy(u => u.Id),
-            UnitSortKey.Rarity => view.OrderByDescending(u => u.Rarity).ThenByDescending(u => u.Power).ThenBy(u => u.Id),
-            _ => view.OrderByDescending(u => u.Power).ThenBy(u => u.Id),
-        };
-        List.SetItems(view.ToList());
+        List.SetItems(ViewSettings.Apply(m_AllUnits).ToList());
 
         Root.Q<Label>("count-label").text = $"表示 {List.Items.Count} / 所持 {m_AllUnits.Count}";
-        SetSelected("sort-power", SortKey == UnitSortKey.Power);
-        SetSelected("sort-level", SortKey == UnitSortKey.Level);
-        SetSelected("sort-rarity", SortKey == UnitSortKey.Rarity);
-        SetSelected("filter-all", !RoleFilter.HasValue);
-        SetSelected("filter-guardian", RoleFilter == UnitRole.Guardian);
-        SetSelected("filter-striker", RoleFilter == UnitRole.Striker);
-        SetSelected("filter-caster", RoleFilter == UnitRole.Caster);
-        SetSelected("filter-healer", RoleFilter == UnitRole.Healer);
+        UpdateToolbar();
         ShowDetail(List.Selected, false);
 
         if (m_RowIntroPending && List.Items.Count > 0)
@@ -188,7 +180,29 @@ public sealed class UnitListScreenController : MonoBehaviour, IUnitRosterTarget
         }
     }
 
-    void SetSelected(string buttonName, bool selected) => Root.Q(buttonName)?.EnableInClassList("is-selected", selected);
+    void UpdateToolbar()
+    {
+        var s = ViewSettings;
+        Root.Q<Button>("open-sort").text = "並び替え：" + UnitViewSettings.SortLabel(s.SortKey);
+        Root.Q<Button>("toggle-order").text = s.Descending ? "降順 ▼" : "昇順 ▲";
+        Root.Q("open-filter").EnableInClassList("view-button--active", s.IsFiltered);
+        var summary = Root.Q<Label>("filter-summary");
+        summary.text = s.IsFiltered ? "絞り込み中：" + FilterSummary(s) : "絞り込みなし";
+        summary.EnableInClassList("filter-summary--active", s.IsFiltered);
+    }
+
+    // Only the groups that hide something, e.g. "ヒーラー / 火・水 / SSR".
+    static string FilterSummary(UnitViewSettings s)
+    {
+        var parts = new List<string>();
+        if (s.Roles.Count < UnitViewSettings.AllRoles.Length)
+            parts.Add(s.Roles.Count == 0 ? "ロールなし" : string.Join("・", UnitViewSettings.AllRoles.Where(s.Roles.Contains).Select(UnitLabels.Role)));
+        if (s.Elements.Count < UnitViewSettings.AllElements.Length)
+            parts.Add(s.Elements.Count == 0 ? "属性なし" : string.Join("・", UnitViewSettings.AllElements.Where(s.Elements.Contains).Select(UnitLabels.Element)));
+        if (s.Rarities.Count < UnitViewSettings.AllRarities.Length)
+            parts.Add(s.Rarities.Count == 0 ? "レア度なし" : string.Join("・", UnitViewSettings.AllRarities.Where(s.Rarities.Contains).Select(UnitLabels.Rarity)));
+        return string.Join(" / ", parts);
+    }
 
     void OnSelectionChanged(UnitData unit)
     {

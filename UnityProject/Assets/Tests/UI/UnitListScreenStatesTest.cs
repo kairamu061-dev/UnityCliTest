@@ -48,16 +48,68 @@ public class UnitListScreenStatesTest : RuntimeUITestFixture
         Assert.That(boundRows, Is.InRange(1, 12), "only the visible rows exist");
         Assert.That(cards, Is.LessThan(UnitCount / 2), "only the visible rows' cards exist");
 
-        // Sort by clicking the button.
-        simulate.Click(rootVisualElement.Q<Button>("sort-level"));
+        // Sort through the window: 並び替え opens it on the sort tab, and nothing changes before 決定.
+        var dialog = m_Screen.ViewDialog;
+        simulate.Click(rootVisualElement.Q<Button>("open-sort"));
         simulate.FrameUpdate();
+        Assert.That(dialog.IsOpen, Is.True);
+        Assert.That(dialog.ActivePage, Is.EqualTo(UnitViewDialog.Page.Sort));
+        simulate.Click(rootVisualElement.Q<Button>("sort-key-Level"));
+        simulate.FrameUpdate();
+        Assert.That(rootVisualElement.Q("sort-key-Level").ClassListContains(UnitViewDialog.SelectedClass), Is.True);
+        Assert.That(m_Screen.SortKey, Is.EqualTo(UnitSortKey.Power), "not applied before 決定");
+        simulate.Click(rootVisualElement.Q<Button>("view-dialog-apply"));
+        simulate.FrameUpdate();
+        Assert.That(dialog.IsOpen, Is.False);
         Assert.That(m_Screen.SortKey, Is.EqualTo(UnitSortKey.Level));
         Assert.That(m_Screen.List.Items[0].Level, Is.EqualTo(m_Screen.List.Items.Max(u => u.Level)));
+        Assert.That(rootVisualElement.Q<Button>("open-sort").text, Does.Contain("レベル"));
 
-        // Filter by clicking the button.
-        simulate.Click(rootVisualElement.Q<Button>("filter-healer"));
+        // The quick order button flips the order without opening the window.
+        simulate.Click(rootVisualElement.Q<Button>("toggle-order"));
+        simulate.FrameUpdate();
+        Assert.That(m_Screen.List.Items[0].Level, Is.EqualTo(m_Screen.List.Items.Min(u => u.Level)));
+        simulate.Click(rootVisualElement.Q<Button>("toggle-order"));
+        simulate.FrameUpdate();
+
+        // Switching tabs inside the window.
+        simulate.Click(rootVisualElement.Q<Button>("open-sort"));
+        simulate.FrameUpdate();
+        simulate.Click(rootVisualElement.Q<Tab>("tab-filter").tabHeader);
+        simulate.FrameUpdate();
+        Assert.That(dialog.ActivePage, Is.EqualTo(UnitViewDialog.Page.Filter));
+
+        // Filter: すべて解除 leaves nothing, so 決定 is disabled; then keep only ヒーラー.
+        simulate.Click(rootVisualElement.Q<Button>("roles-none"));
+        simulate.FrameUpdate();
+        Assert.That(rootVisualElement.Q<Label>("view-dialog-result").text, Does.Contain("いません"));
+        Assert.That(rootVisualElement.Q("view-dialog-apply").enabledSelf, Is.False);
+        simulate.Click(rootVisualElement.Q<Button>("filter-role-Healer"));
+        simulate.FrameUpdate();
+        Assert.That(rootVisualElement.Q("view-dialog-apply").enabledSelf, Is.True);
+        Assert.That(rootVisualElement.Q<Tab>("tab-filter").tabHeader.ClassListContains("view-tabs__header--filtered"), Is.True);
+        simulate.Click(rootVisualElement.Q<Button>("view-dialog-apply"));
         simulate.FrameUpdate();
         Assert.That(m_Screen.List.Items.All(u => u.Role == UnitRole.Healer), Is.True);
+        Assert.That(rootVisualElement.Q<Label>("filter-summary").text, Does.Contain("ヒーラー"));
+        Assert.That(rootVisualElement.Q("open-filter").ClassListContains("view-button--active"), Is.True);
+
+        // キャンセル and the backdrop drop the edit.
+        var healers = m_Screen.List.Items.Count;
+        simulate.Click(rootVisualElement.Q<Button>("open-filter"));
+        simulate.FrameUpdate();
+        Assert.That(dialog.ActivePage, Is.EqualTo(UnitViewDialog.Page.Filter));
+        simulate.Click(rootVisualElement.Q<Button>("filter-element-Fire"));
+        simulate.Click(rootVisualElement.Q<Button>("view-dialog-cancel"));
+        simulate.FrameUpdate();
+        Assert.That(dialog.IsOpen, Is.False);
+        Assert.That(m_Screen.ViewSettings.Elements.Count, Is.EqualTo(UnitViewSettings.AllElements.Length));
+        Assert.That(m_Screen.List.Items.Count, Is.EqualTo(healers));
+        simulate.Click(rootVisualElement.Q<Button>("open-filter"));
+        simulate.FrameUpdate();
+        simulate.Click(rootVisualElement.Q("view-dialog-backdrop").worldBound.position + new Vector2(20, 20));
+        simulate.FrameUpdate();
+        Assert.That(dialog.IsOpen, Is.False, "a press on the backdrop closes the window");
 
         // Select by clicking a row.
         simulate.Click(list.Q(className: "unit-card"));
@@ -78,9 +130,16 @@ public class UnitListScreenStatesTest : RuntimeUITestFixture
         for (var i = 0; i < 3; i++)
             yield return null;
 
-        yield return Capture("default",() => { }, "unit-list", "detail-pane", "back-button", "sort-power");
+        yield return Capture("default",() => { }, "unit-list", "detail-pane", "back-button", "open-sort");
         yield return Capture("selected", () => m_Screen.SelectUnit(m_Screen.List.Items[2].Id), "detail-icon", "detail-name", "stat-power");
-        yield return Capture("level-healer", () => { m_Screen.SetSort(UnitSortKey.Level); m_Screen.SetRoleFilter(UnitRole.Healer); }, "unit-list", "filter-healer");
+        yield return Capture("level-healer", () => m_Screen.SetViewSettings(LevelHealers()), "unit-list", "filter-summary", "open-filter");
+        m_Screen.ViewDialog.Open(m_Screen.ViewSettings, UnitViewDialog.Page.Sort);
+        for (var i = 0; i < 5; i++) simulate.FrameUpdate();
+        var next = rootVisualElement.Q(className: "unity-tab-view__next-button");
+        Assert.That(next.resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden), "two tabs fit: no scroll arrow on the tab row");
+        m_Screen.ViewDialog.Close();
+        yield return Capture("dialog-sort", () => m_Screen.ViewDialog.Open(m_Screen.ViewSettings, UnitViewDialog.Page.Sort), "view-dialog-window", "sort-key-Power");
+        yield return Capture("dialog-filter", () => m_Screen.ViewDialog.Open(SomeFilters(), UnitViewDialog.Page.Filter), "view-dialog-window", "filter-role-Healer", "filter-element-Fire", "filter-rarity-4");
         yield return Capture("marked", () =>
         {
             var ids = m_Screen.List.Items.Take(3).Select(u => u.Id).ToArray();
@@ -89,10 +148,27 @@ public class UnitListScreenStatesTest : RuntimeUITestFixture
         }, "detail-marked");
         yield return Capture("scrolled-end", () => m_Screen.List.ScrollToIndex(m_Screen.List.Items.Count - 1), "unit-list");
 
-        DebugStatsOverlay.Instance?.SetVisible(true);
+        DebugStatsOverlay.Instance?.SetVisible(false); // back to the default (off)
 
         Object.Destroy(go);
         Object.Destroy(m_Camera.gameObject);
+    }
+
+    static UnitViewSettings LevelHealers()
+    {
+        var settings = new UnitViewSettings { SortKey = UnitSortKey.Level };
+        settings.Roles.Clear();
+        settings.Roles.Add(UnitRole.Healer);
+        return settings;
+    }
+
+    static UnitViewSettings SomeFilters()
+    {
+        var settings = new UnitViewSettings();
+        settings.Elements.Remove(UnitElement.Fire);
+        settings.Elements.Remove(UnitElement.Dark);
+        settings.Rarities.Remove(1);
+        return settings;
     }
 
     IEnumerator Capture(string state, System.Action setState, params string[] sized)

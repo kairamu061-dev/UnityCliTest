@@ -74,7 +74,7 @@ public class UiUrpFeaturesTest
 
         screen.SetBackdropEnabled(true);
         screen.MarqueePaused = false;
-        DebugStatsOverlay.Instance?.SetVisible(true);
+        DebugStatsOverlay.Instance?.SetVisible(false); // back to the default (off)
         Object.Destroy(on);
         Object.Destroy(off);
         Object.Destroy((Texture2D)later.Current);
