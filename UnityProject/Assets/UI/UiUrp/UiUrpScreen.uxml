@@ -1,0 +1,56 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../UnitList/UnitList.uss" />
+    <ui:Style src="../UiAnimation/UiAnimation.uss" />
+    <ui:Style src="UiUrp.uss" />
+    <ui:VisualElement name="screen" class="app-root urp-screen">
+        <ui:VisualElement name="urp-bg" class="urp-bg" picking-mode="Ignore" />
+        <ui:VisualElement name="marquee" class="marquee" picking-mode="Ignore">
+            <ui:VisualElement name="marquee-track" class="marquee-track" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="urp-content">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="back-button" text="戻る" class="back-button" />
+                <ui:Label text="URP 専用の UI 機能" class="screen-title" />
+                <ui:Label text="UI Shader Graph・backdrop-filter" class="screen-subtitle" />
+            </ui:VisualElement>
+            <ui:VisualElement name="glass-row" class="glass-row">
+                <ui:VisualElement name="glass-blur" class="glass glass--blur">
+                    <ui:Label text="BACKDROP-FILTER: blur(12px)" class="caption" />
+                    <ui:Label text="背景だけをぼかす" class="glass__title" />
+                    <ui:Label text="後ろを流れるユニットがすりガラス越しに見えます。カードの文字はぼけません。" class="glass__body" />
+                </ui:VisualElement>
+                <ui:VisualElement name="glass-pixel" class="glass glass--pixel">
+                    <ui:Label text="BACKDROP-FILTER: 自作フィルター" class="caption" />
+                    <ui:Label text="背景をピクセル化" class="glass__title" />
+                    <ui:Label text="Shader Graph サンプルの Pixelation フィルターを backdrop-filter に。セルの大きさを C# で変えています。" class="glass__body" />
+                </ui:VisualElement>
+                <ui:VisualElement name="self-blur" class="glass glass--self">
+                    <ui:Label text="比較: filter: blur(12px)" class="caption" />
+                    <ui:Label text="要素ごとぼかす" class="glass__title" />
+                    <ui:Label text="filter は要素自身を描いてからぼかすので、カードの文字もぼけます。" class="glass__body" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="sg-row">
+                <ui:VisualElement class="sg-card">
+                    <ui:Label text="UI SHADER GRAPH: SciFi Button" class="caption" />
+                    <ui:Button name="sg-button" text="SHADER BUTTON" class="sg-button" />
+                    <ui:Label text="ホバー・押下の状態をマテリアルに渡しています" class="glass__body" />
+                </ui:VisualElement>
+                <ui:VisualElement class="sg-card">
+                    <ui:Label text="UI SHADER GRAPH: Progress Circle" class="caption" />
+                    <ui:VisualElement class="sg-progress-row">
+                        <ui:VisualElement name="sg-progress" class="sg-progress" />
+                        <ui:Label name="sg-progress-label" class="sg-progress-label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="sg-card">
+                    <ui:Label text="UI SHADER GRAPH: Tech Grid（背景）" class="caption" />
+                    <ui:Label text="画面の背景全体がシェーダーで動いています" class="glass__body" />
+                    <ui:Button name="backdrop-toggle" text="背景フィルターを外す" class="anim-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

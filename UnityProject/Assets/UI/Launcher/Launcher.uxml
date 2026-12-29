@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="Launcher.uss" />
+    <ui:VisualElement name="screen" class="app-root launcher-screen">
+        <ui:VisualElement class="launcher-panel">
+            <ui:Label text="UNITY CLI VERIFICATION" class="caption" />
+            <ui:Label text="検証メニュー" class="screen-title" />
+            <ui:Label name="entry-count" class="screen-subtitle launcher-count" />
+            <ui:ScrollView name="entry-scroll" class="launcher-list">
+                <ui:VisualElement name="entry-list" />
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

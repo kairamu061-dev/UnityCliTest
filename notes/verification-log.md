@@ -1,0 +1,195 @@
+# Unity CLI × Claude Code 検証ログ
+
+環境: Unity 6000.3.28f1 / Unity CLI 1.0.0-beta.13 (最新 1.4.0) / com.unity.pipeline 1.2.0 / Claude Code 2.1.358 / Windows 11
+
+## 1. 接続・状態取得 — OK
+- `unity pipeline list --json` で Editor(port 7800) と Safe Mode 有無を確認
+- `unity command editor status` で ready / playMode / autoTick 等を取得
+- `unity command` 単体はタグ別件数の一覧（約 300 コマンド）。タグ名とコマンドグループ名は別物
+  - 例: タグ `gameobjects` / グループ `gameobject`
+- パラメーターは `unity command --query "<説明文の一部>" --detail full --json` で取得できる
+  （`unity command <group>` には引数が出ない）
+
+## 2. シーン操作 — OK
+- `job batch` で Plane 作成 → Sphere 作成 → Rigidbody 追加 → 位置設定 を 1 回で実行（約 1.7 秒）
+- `$1.instanceId` で前の結果を参照できる。`--dry-run true` で事前検証
+- `scene get_hierarchy` で結果確認、`editor save_all` で保存
+
+## 3. スクリプト作成・コンパイル — OK
+- `Assets/Scripts/BounceCounter.cs` を作成 → `script recompile` → `script recompile_status --id` をポーリング
+- beta.13 には `--wait` がない（スキルの記述は新しい CLI 前提）
+- `component add --type BounceCounter` で自作コンポーネントを付けられる
+- `console status` でエラー 0 を確認
+
+## 4. Play Mode・実行時の値・キャプチャ — OK
+- `editor.playmode start` → `script eval` で `bounceCount` と座標を取得（"1 / y=0.5"）
+- `capture game_view --output-path` で PNG 保存 → Claude が画像を見て確認できる
+- `console get` で `Debug.Log` を取得
+
+## ハマりどころ
+- PowerShell 5.1 は外部コマンドへの JSON 引数のダブルクォートを落とす → Bash を使う
+- Git Bash は `/Ball` のような引数を Windows パスに変換する → `MSYS_NO_PATHCONV=1`
+- `unity projects create` は非対話モードだと `--template` 必須
+
+## CLI 1.4.0 へ更新
+- `unity self-update --yes` で 1.0.0-beta.13 → 1.4.0。`unity skill refresh --yes` でローカルスキルも更新
+- `script recompile --wait` が使えるようになった（1 回の呼び出しで完了まで待てる）
+
+## 5. テスト — OK
+- Test Framework 1.6.0 は依存として導入済みだったため、パッケージの追加は不要
+- `Assets/Scripts/Game.asmdef`（本体）と、テスト用の asmdef を EditMode / PlayMode で 1 つずつ作成
+- `test list` で 2 本認識
+- `test run --mode editor`: Passed（約 1 秒）
+- `test run --mode playmode --async-tests true --wait`: 1/1 Passed（約 14 秒。ドメインリロードを含む）
+
+## 6. 失敗するテスト → 原因の特定 → 修正 — OK（CLI の不具合あり）
+- `OnCollisionEnter` を `OnTriggerEnter` に書き換えてバグを入れた → PlayMode テストが失敗
+- **不具合**: `--result-only` を付けると、失敗時に `test status: Unknown error` と返り、結果が取れない
+  - `--json` または人間向けの出力なら、失敗メッセージ（`Expected >= 1 / But was: 0`）、スタックトレース、行番号が取れる
+- 失敗時の終了コードは **6**（スキルの説明では 8）。CLI 1.4.0 / pipeline 1.2.0 で確認
+- 失敗メッセージから「コールバックが呼ばれていない」→ コライダーがトリガーではない、と原因を特定し、`OnCollisionEnter` に戻した
+- 再コンパイル後、PlayMode と EditMode のテストがどちらも Passed（終了コード 0）
+- 教訓: テストの実行には `--result-only` を使わず `--json` を使う
+
+## 7. ビルド — OK
+- `build run --dry-run true` を実行したら `scenes: []` だった → `scene add_to_build` で SampleScene を追加
+- `build run --target StandaloneWindows64 --output-path Builds/Windows/UnityProject.exe --confirm true --wait --json`
+  - Succeeded / 約 75 秒 / 93 MB / エラー 0・警告 0（設定を指定しないと開発用ビルドになる）
+- ビルドしたゲームを起動 → Player.log に `Ball hit Ground (count: 1)` が出た
+- 起動中のゲームへの CLI 接続（`--runtime`）は失敗した。Pipeline の Runtime サポートが無効だったため
+
+## 8. 起動中のゲームへの接続 — OK
+- **訂正**: `build run` で `options` を指定しないと、Build Settings の Development 設定に従う（初期値はオフ）。7 のビルドは開発用ビルドではなかった
+- `settings.runtime_pipeline set --settings '{"enable-in-development-builds":true}' --confirm true` で Runtime サポートを有効化（`--dry-run` で事前確認可）
+- `build run ... --options '["Development","DetailedBuildReport"]'` でビルド（差分ビルドで約 26 秒）→ Managed に Unity.Pipeline*.dll が入った
+- 起動すると exe の横に `.unity-pipeline-runtime-port` ができ、`--runtime-path <ビルドフォルダ>` で接続できた
+- `runtime status`: FPS、フレーム時間、CPU/GPU 時間、ロード中のシーンなどが取れる
+- `script eval`: 起動中のゲームの値の読み取りも書き換えもできる（ボールを y=5 に戻す → bounceCount が 2 になった）
+- `console get`: ゲーム側のログが取れる
+- ゲーム側で使えるコマンドグループは console / pipeline / runtime / script の 4 つだけ（capture は使えない）
+- 注意: 開発用ビルドが起動している間は、同じ PC のプロセスがゲーム内でコードを実行できる
+
+## 9. UI Toolkit のスクロールリスト（公式スキル create-ui）— OK
+- 6000.3 には Panel Renderer がない → UI Document を使用。UI Test Framework 6.3.0 は 6000.3 でも入れられた
+- シーン構成: `Launcher`（初期シーン、`SceneCatalog` アセットから項目を生成）→ `Verification/UnitList`。SampleScene は削除
+- **ハマりどころ**: `script eval` 内で `EditorSceneManager.NewScene(Single)` を呼ぶと、その前に読み込んだアセットが解放される → 参照が空のまま保存される。アセットはシーンを開いた後で読み込む
+- `RuntimeUITestFixture` のテストで、仮想化（150 件で行要素は 40 未満）、並び替え・絞り込み・行選択のクリック、末尾までのスクロールを確認
+- 最初のキャプチャが水色一色 → 撮影前に数フレーム待つと直った
+- 見た目の調整 2 回（スクロールバー・ホバー・バッジ位置 → 詳細欄の未選択表示）
+- Play Mode で `NavigationSubmitEvent` をボタンに送り、Launcher ⇄ UnitList の行き来を確認
+- 日本語はデフォルトのフォントで表示できた（CJK フォントの設定は不要だった）
+
+## 10. Unity 6000.7.1f1 (LTS) へ更新 — OK
+- `unity projects close` → `unity projects upgrade --to 6000.7.1f1 --yes --no-cloud`（Windows では `--wait` が使えない）
+- 更新後もテストはすべて成功し、UI の見た目も同じ。パッケージは 6.7 系になった（Input System 6.7.0、UI Test Framework 6.7.0）。Pipeline は 1.2.0 のまま
+- コンソールに 1 件だけ、更新中の一時的なエラーが残った: `Package Manager Window ... install.db is denied`
+- **注意**: Editor を閉じると `Temp/` は消える → スキル付属のスクリプトは `AgentScripts/`（Assets の外）に移した
+- UI Document から Panel Renderer に移行した。要素は `RegisterUIReloadCallback` で受け取り、version で重複を防ぐ。テスト側は `SetPanelRenderer`
+
+## 11. UI 演出 — OK
+- ユニット一覧: 画面の登場（フェードしながらせり上がる）、行が順番に出る演出、詳細欄のスライドとアイコンのポップ（ease-out-back）、ステータスのカウントアップ、SSR バッジの光の帯、SR/SSR のリング（Painter2D）
+- 別シーン UiEffects: ダブルクリックで背景をぼかしたモーダルが拡大しながら開く。お気に入り登録で Painter2D のパーティクルが弾ける。キャンセル操作でも閉じる
+- **ハマりどころ**:
+  - テストで `PanelSimulator.IncrementCurrentTime` を使うと USS トランジションが一気に終わる → `simulate.timePerSimulatedFrameMs` で時間を進める
+  - Label に子要素を足すと、子要素の大きさで寸法が決まり、高さが 0 になる → 外側を枠の要素で包む
+  - Built-in レンダーパイプラインでは `backdrop-filter`（URP 専用）が使えない → 後ろにある要素に `filter: blur()` をかけた。`filter` のトランジションは Built-in でも動く
+  - `script recompile` は、コンパイルエラーが残っていると中身を返さない → `console get --json` で読む
+- テスト: UnitListMotionTest（数値で判定 + 連続撮影）、UiEffectsScreenTest。PlayMode 4 件・EditMode 1 件がすべて成功
+
+## 12. UI Toolkit の新機能（記事の「uGUI より自由度が低い」点の検証）— OK
+- **AnimationClip + Animator**: Panel Renderer と同じ GameObject の Animator で UI 要素を動かせた
+  - バインディングの書式はドキュメントに書かれていない → 実行中に `AnimationUtility.GetAnimatableBindings` で調べた
+  - 指定先は `PanelRenderer` 型、パスは空、プロパティ名は `#screen/#card/#icon/Scale.x` の形（名前の付いた要素を親からたどる）
+  - 使えるチャンネル: `Translate.y.value`、`Rotate`、`Opacity`、`Filter.0.p0` など
+  - Idle と Claim のステート遷移（トリガー）まで動いた
+- **UIAnimationClip**: 中身はただの AnimationClip（非公開の `animationClip` プロパティ）。指定先は `PanelRenderer` 型、パスは空、プロパティ名は `Rotate` など（割り当てた要素から見た相対パス）
+  - 作成は内部の `UIAnimationClipFactory.CreateNewAsset` を使った
+  - USS の `animation: url(...) 2s infinite` で再生でき、`animation-play-state: paused` で止まる
+- **カスタムフィルター**: 自作のウェーブシェーダーと FilterFunctionDefinition を作り、Built-in レンダーパイプラインでも動いた。引数は C# から毎フレーム更新
+- **パーティクルを UI と UI の間に出す**: RenderTexture を使う回避策で動いた
+  - **落とし穴**: 標準のパーティクル用マテリアルはアルファを書き込まない → UI 側では透明になり見えない → アルファも書き込むシェーダー（FX/ParticleToUI）を作った
+  - ピクセル数での判定: カードの上 1,557 / ポップアップの下 0
+- **ワールドスペース UI**: Panel Settings を WorldSpace にして 3D 空間に置けた。奥のパーティクルは看板に隠れる（看板の内側 0 / 外側 6,070 ピクセル）。手前のパーティクルは看板の上に出る
+- **文字化け**: テキストのフォント設定が初期のままだと、日本語は OS のフォント（中国語用の Microsoft YaHei）で描かれる。アトラスが 4 枚に増えたところで、文字が欠けて崩れた
+  - → Noto Sans JP（OFL ライセンス）をプロジェクトに入れ、PanelTextSettings の標準フォントにした（アトラス 4096）
+  - 残った問題: 可変フォントのため太字が効かない
+- `d3d12: failed to wait for fence` は 1 回だけ。自作フィルターを作る前に出ており、その後は再現していない
+
+## 13. 残りの項目（太字・Timeline・URP）— OK
+- **太字**: Noto Sans JP の可変フォントは、Unity では一番細い Thin として読み込まれる。FontEngine には太さを選ぶ API がない
+  - → 通常の太さと太字のファイルが分かれた BIZ UDPGothic（OFL）に切り替えた
+  - 太字版は通常版の `fontWeightTable[7]` に登録（配列の要素を直接書き換える）。`-unity-font-style: bold` が効くようになった
+  - ttc の書体番号の指定は効かず、0 番の BIZ UDGothic のまま
+  - `NotoSansJP-VF.ttf` は Editor が使用中で削除できず、残っている
+- **Timeline**: PlayableDirector と AnimationTrack 3 本で、帯・星・キャプションを時間をずらして再生
+  - Animator は UI の親 GameObject に置く。カーブのパスは子 GameObject の名前
+  - 同じ PanelRenderer を、報酬ボックスの Animator と同時に動かせた
+  - **落とし穴**: name の付いていない要素はパスに含まれない（`tl-stars` に name を付けるまで星が動かなかった）
+- **URP**: com.unity.render-pipelines.universal 17.7.0 を追加。URP アセットを作り、GraphicsSettings に設定（Quality の上書きは外した）
+  - ワールドスペースのパーティクルを URP の ParticlesUnlit に替えた。自作の CG シェーダー（ParticleToUI・WaveFilter）はそのまま動いた
+  - 既存のテスト 6 件はすべて成功
+- **UI Shader Graph**: Shader Graph の「UI Toolkit Shaders」サンプルを取り込んだ。Tech Grid（背景）、SciFi Button、Progress Circle を、サンプルの Manipulator で要素に適用（`style.unityMaterial`）
+- **backdrop-filter**: 流れる背景の上で `blur(12px)` と、サンプルの Pixelation フィルターを試した
+  - ピクセルでの判定: 輪郭の強さ 0.049 → 0.012、隣と同じ色の割合 0.78 → 0.96
+  - 要素ごとぼかす `filter: blur` と並べて比べられる
+- PlayMode テスト 7 件・EditMode テスト 1 件がすべて成功
+
+## 14. デバッグ表示（FPS・描画回数など）— OK
+- `DebugStatsOverlay`: `RuntimeInitializeOnLoadMethod` で自動的に作られ、DontDestroyOnLoad で全シーンに出る。`Debug.isDebugBuild` のときだけ（Editor と開発用ビルド）
+- 表示項目: FPS、1 フレームの時間（平均・最大）、CPU メインスレッドの時間、GPU の時間（FrameTimingManager。Player Settings の Frame Timing Stats をオン）、Draw Calls、SetPass、Triangles、メモリ、GC 確保量（1 フレームあたり）
+  - 計測値は `ProfilerRecorder` で取得。F3 キーで表示を切り替え。すべての要素が `pickingMode = Ignore` なので、下の UI をクリックできる
+- 専用の PanelSettings（`Resources/DebugOverlay`、sort order 1000）で最前面に表示
+- **ハマりどころ**:
+  - URP では "Batches Count" が常に 0 → 表示から外した
+  - Unity 6.7 では `DEVELOPMENT_BUILD` の記号が非推奨（UAC0009）→ `Debug.isDebugBuild` で判定
+  - 背景が半透明だとゲーム側の文字が透けて見える（合成がリニア空間で行われるため、見た目では強めに透ける）→ 不透明度 0.95
+  - オーバーレイがピクセルで判定するテストの計測範囲に重なって、テストが失敗した → 計測中は非表示にする
+  - CLI はテストが失敗すると `test status: Unknown error` を返す（`--json` でも返った）
+- 表示の更新間隔を 0.5 秒にした
+- **Batches**: URP には実行時に読める Batches の計測値がない（"Batches Count" はハンドルの一覧に存在しない。Dynamic/Static/Instanced の各値は 0）。Frame Debugger の Batches は Editor 専用
+  - → Editor のときだけ `UnityStats.srpBatcherDrawCalls` と `srpBatcherInstances` を「SRP Batcher*」として表示
+  - 立方体 40 個: SRP Batcher の描画数 42 / オブジェクト 42、SetPass は 6 → 11 にとどまる（SRP Batcher は描画回数を減らすのではなく、描画ごとの準備を減らす仕組み）
+
+## 15. 編成（6 スロット・ドラッグ＆ドロップ）— OK
+- ユニット一覧の上に 6 スロットの編成バーを追加。左側に編成数・コスト（上限 80 とゲージ）・総戦力を表示。保存はメモリ上だけ（シーンを出入りすると空に戻る）
+- 構成:
+  - `Formation`（UI を持たないモデル。配置・入れ替え・外す・コスト判定）
+  - `UnitDragManipulator`（PointerManipulator）
+  - `FormationDragController`（ゴースト・当たり判定・ハイライト）
+  - `FormationBar`（表示とドロップ時のルール）
+- 操作:
+  - 一覧からスロットへドラッグ: 配置。埋まっているスロットに落とすと置き換え。編成済みのユニットなら移動になり、重複しない
+  - スロットから別のスロットへ: 入れ替え
+  - スロットからスロットの外へ: 編成から外す
+  - コストが上限を超えるドロップ: スロットが赤くなり、離すとスロットが揺れてトーストを表示
+- **設計のポイント**:
+  - ListView の行は再利用されるので、マニピュレーターは `makeItem` で 1 回だけ付ける。ユニットは押した時点で `row.userData` から読む
+  - 8px 動くまではポインターをキャプチャしない → 普通のクリックで行の選択がそのまま効く
+  - ゴーストは画面全体を覆う drag-layer（`picking-mode="Ignore"`）に置き、`translate` で動かす。当たり判定は `worldBound.Contains`
+- **テストで見つかったバグ**: キャプチャ前の素早い移動で 1 回目の移動イベントがもう行の外だと、行がイベントを受け取れずドラッグが始まらない
+  - → 押してから閾値を超えるまでは、パネルのルートで TrickleDown の移動とアップを監視するよう修正
+  - UI Test Framework の `MouseMove(from, to)` は 9 段階で動かすので、距離が長いと再現した
+- レビューで直したところ:
+  - 画面右端でゴーストがはみ出す → 画面内に収める（傾きの分も考えて余白 12px）
+  - 前回の拒否トーストが次のドラッグ中も残る → ドラッグ開始時に消す
+- テスト:
+  - EditMode `FormationTests`（8 件、ルール）
+  - PlayMode `FormationDragTest`（UI Test Framework の疑似マウスで 8 つの手順）
+  - 全体: EditMode 9/9、PlayMode 9/9
+
+## 16. ユニット一覧をカードのグリッドに — OK
+- 一覧の要素を TCG 風の縦長カード（156×232）にして、横に並べた
+  - カードに表示する内容: 左上にコスト、右上にレア度、属性色のアート枠、名前、ロール・属性、Lv と戦力
+  - 枠の色: レア度の色。選択中のカードは水色
+- **UI Toolkit にはグリッド表示のコレクションビューがない**（6.7 の公開型を調べても `ListView`/`TreeView`/`MultiColumn*` のみ）
+  - → ListView の 1 項目を「カード N 枚の行」にする方式（`UnitGridPresenter`）
+  - 見えている行だけが作られる仕組み（virtualization）はそのまま。150 体で行の要素 5 個、カード 30 枚
+- 列の数は ListView の `GeometryChangedEvent` で幅から計算する（今の画面では 6 列）
+  - 列の数が変わると行を作り直し、先頭に見えていたユニットへスクロールし直す
+- 選択は ListView ではなくプレゼンター側で持つ（`selection-type="None"`）。カードを押した時点で選択し、ダブルクリックで ItemChosen
+  - 押した時点で選択するので、ドラッグを始めたカードの詳細も表示される
+- 登場の演出: カードが斜めに順番に出てくる（列 + 行で遅らせる）
+- ドラッグ＆ドロップの編成はカード単位でそのまま使える（マニピュレーターはカードを作るときに 1 回だけ付ける）
+- UiEffects の画面は今までの 1 行リスト（`UnitListPresenter` と `UnitRow.uxml`）のまま
+- 制約: ListView のキーボード操作（上下キーで選択を移す）は使えなくなった
+- テスト: EditMode 9/9、PlayMode 9/9（一覧のテストはカードに合わせて書き換えた）

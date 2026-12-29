@@ -1,0 +1,66 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../UnitList/UnitList.uss" />
+    <ui:Style src="UiAnimation.uss" />
+    <ui:VisualElement name="screen" class="app-root anim-screen">
+        <ui:VisualElement class="screen-header">
+            <ui:Button name="back-button" text="戻る" class="back-button" />
+            <ui:Label text="UI アニメーション機能" class="screen-title" />
+            <ui:Label text="AnimationClip・UIAnimationClip・カスタムフィルター" class="screen-subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement class="anim-cards">
+            <ui:VisualElement name="card-animator" class="anim-card">
+                <ui:Label text="ANIMATIONCLIP + ANIMATOR" class="caption" />
+                <ui:Label text="報酬ボックス" class="anim-card__title" />
+                <ui:Label text="Animator のステートマシンで UI 要素を動かします。待機中は上下に揺れ、受け取ると弾みます。" class="anim-card__body" />
+                <ui:VisualElement name="reward-stage" class="reward-stage">
+                    <ui:VisualElement name="reward-glow" class="reward-glow" />
+                    <ui:VisualElement name="reward-icon" class="reward-icon">
+                        <ui:Label text="宝" class="reward-icon__label" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="reward-state" class="anim-card__status" />
+                <ui:Button name="claim-button" text="受け取る" class="anim-button anim-button--primary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="card-uiclip" class="anim-card">
+                <ui:Label text="UIANIMATIONCLIP (USS animation-name)" class="caption" />
+                <ui:Label text="スタイルで再生するクリップ" class="anim-card__title" />
+                <ui:Label text="UIAnimationClip を USS の animation で割り当てています。animation-play-state で一時停止できます。" class="anim-card__body" />
+                <ui:VisualElement name="badge-row" class="badge-row">
+                    <ui:VisualElement class="badge-cell"><ui:VisualElement name="badge-spin" class="anim-badge badge-spin"><ui:Label text="SSR" class="anim-badge__label" /></ui:VisualElement><ui:Label text="回転・無限" class="badge-caption" /></ui:VisualElement>
+                    <ui:VisualElement class="badge-cell"><ui:VisualElement name="badge-pulse" class="anim-badge badge-pulse"><ui:Label text="NEW" class="anim-badge__label" /></ui:VisualElement><ui:Label text="拡大・往復" class="badge-caption" /></ui:VisualElement>
+                    <ui:VisualElement class="badge-cell"><ui:VisualElement name="badge-float" class="anim-badge badge-float"><ui:Label text="UP" class="anim-badge__label" /></ui:VisualElement><ui:Label text="浮遊・遅延" class="badge-caption" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="uiclip-toggle" text="一時停止" class="anim-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="card-filter" class="anim-card">
+                <ui:Label text="CUSTOM FILTER (FilterFunctionDefinition)" class="caption" />
+                <ui:Label text="自作シェーダーのフィルター" class="anim-card__title" />
+                <ui:Label text="要素の描画結果に自作のウェーブシェーダーをかけ、位相を C# から毎フレーム更新しています。" class="anim-card__body" />
+                <ui:VisualElement name="filter-target" class="filter-target">
+                    <ui:VisualElement class="unit-icon unit-icon--large element--water"><ui:Label text="魔" class="unit-icon__label" /></ui:VisualElement>
+                    <ui:Label text="セレナ［覚醒］" class="filter-target__name" />
+                    <ui:Label text="キャスター · 水属性 · Lv 60" class="filter-target__meta" />
+                </ui:VisualElement>
+                <ui:Button name="filter-toggle" text="フィルターを外す" class="anim-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="card-timeline" class="anim-card">
+                <ui:Label text="TIMELINE (PlayableDirector)" class="caption" />
+                <ui:Label text="演出シーケンス" class="anim-card__title" />
+                <ui:Label text="帯・星・キャプションを別トラックで、開始時間をずらして動かします。Animator は UI の親 GameObject にあります。" class="anim-card__body" />
+                <ui:VisualElement name="tl-stage" class="tl-stage">
+                    <ui:VisualElement name="tl-banner" class="tl-banner"><ui:Label text="STAGE CLEAR" class="tl-banner__label" /></ui:VisualElement>
+                    <ui:VisualElement name="tl-stars" class="tl-stars">
+                        <ui:Label name="tl-star-1" text="★" class="tl-star" />
+                        <ui:Label name="tl-star-2" text="★" class="tl-star" />
+                        <ui:Label name="tl-star-3" text="★" class="tl-star" />
+                    </ui:VisualElement>
+                    <ui:Label name="tl-caption" text="NEW RECORD!" class="tl-caption" />
+                </ui:VisualElement>
+                <ui:Label name="timeline-time" class="anim-card__status" />
+                <ui:Button name="timeline-play" text="シーケンスを再生" class="anim-button anim-button--primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

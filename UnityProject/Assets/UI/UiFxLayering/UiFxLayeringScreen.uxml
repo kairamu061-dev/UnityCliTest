@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../UnitList/UnitList.uss" />
+    <ui:Style src="../UiAnimation/UiAnimation.uss" />
+    <ui:Style src="UiFxLayering.uss" />
+    <ui:VisualElement name="screen" class="app-root fx-screen">
+        <ui:VisualElement class="fx-panel">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="back-button" text="戻る" class="back-button" />
+                <ui:Label text="エフェクトの重ね方" class="screen-title" />
+            </ui:VisualElement>
+            <ui:Label text="SCREEN SPACE · UI と UI の間" class="caption" />
+            <ui:Label text="ParticleSystem を専用カメラで RenderTexture に描き、奥のカードと手前のポップアップの間にある要素の背景に表示しています。" class="fx-body" />
+            <ui:VisualElement name="layer-stack" class="layer-stack">
+                <ui:VisualElement name="layer-back" class="layer-back">
+                    <ui:Label text="奥のレイヤー（カード）" class="caption" />
+                    <ui:VisualElement class="unit-icon unit-icon--large element--fire"><ui:Label text="剣" class="unit-icon__label" /></ui:VisualElement>
+                    <ui:Label text="レオン［覚醒］" class="layer-back__name" />
+                </ui:VisualElement>
+                <ui:VisualElement name="layer-fx" class="layer-fx" picking-mode="Ignore" />
+                <ui:VisualElement name="layer-front" class="layer-front">
+                    <ui:Label text="手前のレイヤー（ポップアップ）" class="caption" />
+                    <ui:Label text="LEVEL UP!" class="layer-front__title" />
+                    <ui:Label text="Lv 59 → 60" class="layer-front__body" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="burst-button" text="エフェクトを追加で出す" class="anim-button anim-button--primary fx-burst" />
+            <ui:Label text="右側は 3D 空間：ワールドスペースの UI 看板の手前と奥に ParticleSystem を置いています。" class="fx-body fx-world-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

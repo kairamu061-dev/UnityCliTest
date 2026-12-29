@@ -1,0 +1,45 @@
+/* Design tokens. Every screen root has the app-root class, so these inherit everywhere. */
+.app-root {
+    --color-bg: #14161c;
+    --color-panel: #1d2028;
+    --color-panel-raised: #262a34;
+    --color-border: #343a47;
+    --color-text: #eef0f4;
+    --color-text-dim: #9aa3b2;
+    --color-accent: #4fa3ff;
+    --color-accent-text: #0b1220;
+    --color-marked: #3ecf8e;
+    --color-row-hover: #222632;
+    --color-row-selected: #1d2c44;
+    --color-scroll-thumb: #4a5161;
+    --color-button-hover: #30353f;
+    --color-button-pressed: #1a1d24;
+    --color-accent-hover: #6fb5ff;
+
+    --color-fire: #e5533d;
+    --color-water: #3d8fe5;
+    --color-wind: #3dbf7a;
+    --color-earth: #b08a3e;
+    --color-light: #e8c547;
+    --color-dark: #8a5ad6;
+
+    --color-rarity-1: #8b93a1;
+    --color-rarity-2: #4fa3ff;
+    --color-rarity-3: #b46cff;
+    --color-rarity-4: #f2b21e;
+
+    --font-caption: 14px;
+    --font-body: 18px;
+    --font-label: 22px;
+    --font-heading: 32px;
+    --font-display: 44px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    --radius: 6px;
+}

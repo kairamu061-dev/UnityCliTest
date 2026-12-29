@@ -1,0 +1,119 @@
+/* The right half of the screen shows the 3D scene, so this screen has no full-screen background. */
+.fx-screen {
+    background-color: rgba(0, 0, 0, 0);
+    padding: 0;
+}
+
+.fx-panel {
+    width: 46%;
+    height: 100%;
+    padding: var(--space-6);
+    background-color: var(--color-bg);
+}
+
+.fx-body {
+    margin: var(--space-2) 0 var(--space-4) 0;
+    color: var(--color-text-dim);
+    white-space: normal;
+}
+
+.layer-stack {
+    flex-grow: 1;
+    margin-bottom: var(--space-4);
+}
+
+.layer-back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 62%;
+    height: 78%;
+    padding: var(--space-5);
+    align-items: center;
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+.layer-back__name {
+    margin-top: var(--space-4);
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+}
+
+.layer-fx {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.layer-front {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 52%;
+    height: 46%;
+    padding: var(--space-5);
+    justify-content: center;
+    background-color: #2d2a4a;
+    border-width: 2px;
+    border-color: var(--color-rarity-3);
+    border-radius: 10px;
+}
+
+.layer-front__title {
+    font-size: var(--font-display);
+    -unity-font-style: bold;
+    color: var(--color-rarity-4);
+}
+
+.layer-front__body {
+    font-size: var(--font-label);
+}
+
+.fx-burst {
+    flex-shrink: 0;
+}
+
+.fx-world-hint {
+    margin-top: var(--space-4);
+    margin-bottom: 0;
+}
+
+/* ---- World-space sign ---- */
+.world-sign {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 24px;
+    background-color: rgb(29, 32, 40);
+    border-width: 3px;
+    border-color: var(--color-accent);
+    border-radius: 16px;
+    color: var(--color-text);
+}
+
+.world-sign__caption {
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--color-accent);
+}
+
+.world-sign__title {
+    margin-top: 8px;
+    font-size: 40px;
+    -unity-font-style: bold;
+}
+
+.world-sign__body {
+    margin-top: 12px;
+    font-size: 20px;
+    white-space: normal;
+    color: var(--color-text-dim);
+}

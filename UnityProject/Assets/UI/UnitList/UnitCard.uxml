@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- A portrait unit card for the grid. Names match UnitRow.uxml where the data is the same. -->
+    <ui:VisualElement name="card" class="unit-card">
+        <ui:VisualElement class="unit-card__header">
+            <ui:VisualElement class="unit-card__cost">
+                <ui:Label name="cost" class="unit-card__cost-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="rarity-frame"><ui:Label name="rarity" class="rarity-badge" /><ui:VisualElement class="rarity-shine" picking-mode="Ignore" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="art" class="unit-card__art">
+            <ui:VisualElement name="art-tint" class="unit-card__art-tint" picking-mode="Ignore" />
+            <ui:VisualElement name="icon" class="unit-icon unit-card__icon">
+                <ui:Label name="icon-label" class="unit-icon__label" />
+            </ui:VisualElement>
+            <ui:Label name="marked-badge" text="編成中" class="marked-badge unit-card__marked" />
+        </ui:VisualElement>
+        <ui:Label name="name" class="unit-card__name" />
+        <ui:Label name="meta" class="unit-card__meta" />
+        <ui:VisualElement class="unit-card__footer">
+            <ui:Label name="level" class="unit-card__level" />
+            <ui:VisualElement class="unit-card__power">
+                <ui:Label text="戦力" class="unit-card__power-caption" />
+                <ui:Label name="power" class="unit-card__power-value" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

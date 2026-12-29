@@ -1,0 +1,10 @@
+var path = "Assets/Scenes/Verification/UnitList.unity";
+var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path);
+var card = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/UI/UnitList/UnitCard.uxml");
+var c = UnityEngine.Object.FindAnyObjectByType<UnitListScreenController>();
+var so = new UnityEditor.SerializedObject(c);
+so.FindProperty("cardTemplate").objectReferenceValue = card;
+so.ApplyModifiedPropertiesWithoutUndo();
+UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+return "card template: " + (c.CardTemplate ? c.CardTemplate.name : "null");

@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../UnitList/UnitList.uss" />
+    <ui:Style src="UiEffects.uss" />
+    <ui:VisualElement name="screen" class="app-root effects-screen">
+        <ui:VisualElement name="effects-content" class="effects-content">
+            <ui:VisualElement name="screen-header" class="screen-header">
+                <ui:Button name="back-button" text="戻る" class="back-button" />
+                <ui:Label text="UI 演出" class="screen-title" />
+                <ui:Label text="行をダブルクリック（または Enter）で詳細モーダルを開きます" class="screen-subtitle" />
+            </ui:VisualElement>
+            <ui:ListView name="effects-list" class="unit-list effects-list" fixed-item-height="96" virtualization-method="FixedHeight" selection-type="Single" />
+        </ui:VisualElement>
+        <ui:VisualElement name="modal-layer" class="modal-layer modal-layer--closed">
+            <ui:VisualElement name="modal-dim" class="modal-dim" />
+            <ui:VisualElement name="modal-card" class="modal-card">
+                <ui:Label text="UNIT PROFILE" class="caption" />
+                <ui:VisualElement class="modal-hero">
+                    <ui:VisualElement class="detail-icon-frame">
+                        <RarityAura name="modal-aura" />
+                        <ui:VisualElement name="modal-icon" class="unit-icon unit-icon--large">
+                            <ui:Label name="modal-icon-label" class="unit-icon__label" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="modal-title">
+                        <ui:VisualElement class="rarity-frame"><ui:Label name="modal-rarity" class="rarity-badge" /><ui:VisualElement class="rarity-shine" picking-mode="Ignore" /></ui:VisualElement>
+                        <ui:Label name="modal-name" class="detail-name" />
+                        <ui:Label name="modal-meta" class="detail-meta" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="modal-stats">
+                    <ui:VisualElement class="modal-stat"><ui:Label text="HP" class="caption" /><ui:Label name="modal-hp" class="modal-stat__value" /></ui:VisualElement>
+                    <ui:VisualElement class="modal-stat"><ui:Label text="攻撃" class="caption" /><ui:Label name="modal-attack" class="modal-stat__value" /></ui:VisualElement>
+                    <ui:VisualElement class="modal-stat"><ui:Label text="防御" class="caption" /><ui:Label name="modal-defense" class="modal-stat__value" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="modal-actions">
+                    <ui:Button name="close-button" text="閉じる" class="modal-button" />
+                    <ui:Button name="favorite-button" text="お気に入りに追加" class="modal-button favorite-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <SparkleBurst name="sparkle-burst" />
+    </ui:VisualElement>
+</ui:UXML>

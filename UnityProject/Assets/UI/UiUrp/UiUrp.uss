@@ -1,0 +1,152 @@
+.urp-screen {
+    padding: 0;
+}
+
+/* A solid background makes UI Toolkit emit a quad for the Shader Graph material to draw on. */
+.urp-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #10131a;
+}
+
+.marquee {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 150px;
+    height: 330px;
+    overflow: hidden;
+}
+
+.marquee-track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.marquee-card {
+    width: 220px;
+    height: 260px;
+    margin-right: 24px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+
+.marquee-card .unit-icon {
+    width: 120px;
+    height: 120px;
+    border-radius: 60px;
+}
+
+.marquee-card .unit-icon__label {
+    font-size: 56px;
+}
+
+.marquee-card__name {
+    margin-top: var(--space-4);
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+}
+
+.urp-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--space-6);
+}
+
+.glass-row {
+    flex-direction: row;
+    height: 330px;
+    margin-top: 40px;
+}
+
+.glass {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: var(--space-5);
+    padding: var(--space-5);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    background-color: rgba(20, 24, 34, 0.35);
+}
+
+.glass--blur {
+    backdrop-filter: blur(12px);
+}
+
+.glass--self {
+    filter: blur(12px);
+}
+
+.glass-row.backdrop-off .glass--blur {
+    backdrop-filter: none;
+}
+
+.glass__title {
+    margin-top: var(--space-2);
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+}
+
+.glass__body {
+    margin-top: var(--space-2);
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.sg-row {
+    flex-direction: row;
+    margin-top: var(--space-6);
+    flex-grow: 1;
+}
+
+.sg-card {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: var(--space-5);
+    padding: var(--space-5);
+    background-color: var(--color-panel);
+    border-radius: var(--radius);
+    justify-content: space-between;
+}
+
+.app-root .sg-button {
+    height: 96px;
+    margin: var(--space-3) 0;
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+    color: #e8f6ff;
+    background-color: #1b2a3a;
+    border-width: 0;
+}
+
+.sg-progress-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+.sg-progress {
+    width: 150px;
+    height: 150px;
+    background-color: #1b2a3a;
+}
+
+.sg-progress-label {
+    margin-left: var(--space-5);
+    font-size: var(--font-display);
+    -unity-font-style: bold;
+}

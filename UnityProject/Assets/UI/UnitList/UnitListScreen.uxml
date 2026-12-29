@@ -1,0 +1,85 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="UnitList.uss" />
+    <ui:Style src="Formation.uss" />
+    <ui:Template name="SlotCard" src="SlotCard.uxml" />
+    <ui:VisualElement name="screen" class="app-root unit-list-screen">
+        <ui:VisualElement name="screen-header" class="screen-header motion-enter">
+            <ui:Button name="back-button" text="戻る" class="back-button" />
+            <ui:Label text="ユニット一覧" class="screen-title" />
+            <ui:Label name="count-label" class="screen-subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement name="formation-bar" class="formation-bar motion-enter">
+            <ui:VisualElement class="formation-summary">
+                <ui:Label text="FORMATION" class="caption" />
+                <ui:VisualElement class="formation-summary__row"><ui:Label text="編成" class="formation-summary__key" /><ui:Label name="formation-count" class="formation-summary__value" /></ui:VisualElement>
+                <ui:VisualElement class="formation-summary__row"><ui:Label text="コスト" class="formation-summary__key" /><ui:Label name="formation-cost" class="formation-summary__value" /></ui:VisualElement>
+                <ui:VisualElement class="formation-cost-bar"><ui:VisualElement name="formation-cost-fill" class="formation-cost-fill" /></ui:VisualElement>
+                <ui:VisualElement class="formation-summary__row"><ui:Label text="総戦力" class="formation-summary__key" /><ui:Label name="formation-power" class="formation-summary__value" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="formation-slots" class="formation-slots">
+                <ui:VisualElement name="slot-0" class="formation-slot"><ui:Label text="1" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+                <ui:VisualElement name="slot-1" class="formation-slot"><ui:Label text="2" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+                <ui:VisualElement name="slot-2" class="formation-slot"><ui:Label text="3" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+                <ui:VisualElement name="slot-3" class="formation-slot"><ui:Label text="4" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+                <ui:VisualElement name="slot-4" class="formation-slot"><ui:Label text="5" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+                <ui:VisualElement name="slot-5" class="formation-slot"><ui:Label text="6" class="formation-slot__index" picking-mode="Ignore" /><ui:Instance template="SlotCard" picking-mode="Ignore" class="slot-card-host" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="screen-body" class="unit-list-body motion-enter">
+            <ui:VisualElement class="list-pane">
+                <ui:VisualElement class="toolbar">
+                    <ui:VisualElement name="filter-bar" class="segmented">
+                        <ui:Button name="filter-all" text="すべて" class="segmented-button" />
+                        <ui:Button name="filter-guardian" text="ガーディアン" class="segmented-button" />
+                        <ui:Button name="filter-striker" text="ストライカー" class="segmented-button" />
+                        <ui:Button name="filter-caster" text="キャスター" class="segmented-button" />
+                        <ui:Button name="filter-healer" text="ヒーラー" class="segmented-button" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="sort-bar" class="segmented">
+                        <ui:Button name="sort-power" text="戦力順" class="segmented-button" />
+                        <ui:Button name="sort-level" text="レベル順" class="segmented-button" />
+                        <ui:Button name="sort-rarity" text="レア度順" class="segmented-button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ListView name="unit-list" class="unit-list unit-grid" fixed-item-height="244" virtualization-method="FixedHeight" selection-type="None" />
+            </ui:VisualElement>
+            <ui:VisualElement name="detail-pane" class="detail-pane">
+                <ui:Label text="UNIT DETAIL" class="caption detail-caption" />
+                <ui:VisualElement name="detail-empty" class="detail-empty">
+                    <ui:VisualElement class="detail-empty__ring">
+                        <ui:Label text="?" class="detail-empty__mark" />
+                    </ui:VisualElement>
+                    <ui:Label text="ユニットを選択してください" class="detail-empty__title" />
+                    <ui:Label text="カードをクリックすると、ステータスがここに表示されます。" class="detail-empty__hint" />
+                </ui:VisualElement>
+                <ui:VisualElement name="detail-content" class="detail-content">
+                    <ui:VisualElement class="detail-header">
+                        <ui:VisualElement class="detail-icon-frame">
+                            <RarityAura name="detail-aura" />
+                            <ui:VisualElement name="detail-icon" class="unit-icon unit-icon--large">
+                                <ui:Label name="detail-icon-label" class="unit-icon__label" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="detail-title">
+                            <ui:VisualElement class="rarity-frame"><ui:Label name="detail-rarity" class="rarity-badge" /><ui:VisualElement class="rarity-shine" picking-mode="Ignore" /></ui:VisualElement>
+                            <ui:Label name="detail-name" class="detail-name" />
+                            <ui:Label name="detail-meta" class="detail-meta" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="レベル" class="stat-row__label" /><ui:Label name="stat-level" class="stat-row__value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="HP" class="stat-row__label" /><ui:Label name="stat-hp" class="stat-row__value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="攻撃" class="stat-row__label" /><ui:Label name="stat-attack" class="stat-row__value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="防御" class="stat-row__label" /><ui:Label name="stat-defense" class="stat-row__value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="コスト" class="stat-row__label" /><ui:Label name="stat-cost" class="stat-row__value" /></ui:VisualElement>
+                    <ui:VisualElement class="stat-row"><ui:Label text="戦力" class="stat-row__label" /><ui:Label name="stat-power" class="stat-row__value" /></ui:VisualElement>
+                    <ui:Label name="detail-marked" text="編成中" class="marked-badge" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="drag-layer" class="drag-layer" picking-mode="Ignore">
+            <ui:Label name="formation-toast" class="formation-toast" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

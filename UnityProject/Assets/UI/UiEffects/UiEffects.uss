@@ -1,0 +1,155 @@
+.effects-content {
+    flex-grow: 1;
+    filter: blur(0px);
+    transition-property: filter;
+    transition-duration: 260ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.effects-content--blurred {
+    filter: blur(8px);
+}
+
+.effects-list {
+    flex-grow: 1;
+}
+
+/* ---- Modal ---- */
+.modal-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.modal-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(5, 7, 12, 0.6);
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 260ms;
+}
+
+.modal-card {
+    width: 820px;
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    padding: var(--space-6);
+    background-color: var(--color-panel);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 10px;
+    opacity: 1;
+    scale: 1 1;
+    translate: 0 0;
+    transition-property: opacity, scale, translate;
+    transition-duration: 220ms, 360ms, 360ms;
+    transition-timing-function: ease-out-cubic, ease-out-back, ease-out-cubic;
+}
+
+.modal-layer--closed .modal-dim {
+    opacity: 0;
+}
+
+.modal-layer--closed .modal-card {
+    opacity: 0;
+    scale: 0.85 0.85;
+    translate: 0 24px;
+}
+
+.modal-hero {
+    flex-direction: row;
+    align-items: center;
+    margin: var(--space-4) 0 var(--space-5) 0;
+}
+
+.modal-title {
+    flex-grow: 1;
+    margin-left: var(--space-5);
+    align-items: flex-start;
+}
+
+.modal-stats {
+    flex-direction: row;
+    margin-bottom: var(--space-6);
+}
+
+.modal-stat {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: var(--space-4);
+    margin-right: var(--space-3);
+    background-color: var(--color-panel-raised);
+    border-radius: var(--radius);
+}
+
+.modal-stat__value {
+    margin-top: var(--space-1);
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+}
+
+.modal-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.app-root .modal-button {
+    margin: 0 0 0 var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-label);
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+.app-root .favorite-button {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    transition-duration: 300ms;
+    transition-timing-function: ease-out-back;
+}
+
+.app-root .favorite-button:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-accent-text);
+}
+
+.app-root .favorite-button.is-favorite {
+    color: #ffffff;
+    background-color: #e0457b;
+    border-color: #e0457b;
+}
+
+.app-root .favorite-button.favorite-button--pop {
+    scale: 0.8 0.8;
+}
+
+.sparkle-burst {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Card edge: a lighter rim, plus a rarity-colored top edge. */
+.modal-card {
+    border-color: #3f4656;
+    border-top-width: 3px;
+}
+
+.modal-card.rarity--1 { border-top-color: var(--color-rarity-1); }
+.modal-card.rarity--2 { border-top-color: var(--color-rarity-2); }
+.modal-card.rarity--3 { border-top-color: var(--color-rarity-3); }
+.modal-card.rarity--4 { border-top-color: var(--color-rarity-4); }

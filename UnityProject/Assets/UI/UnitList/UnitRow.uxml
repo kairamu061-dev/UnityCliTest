@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="unit-row">
+        <ui:VisualElement name="rarity-stripe" class="unit-row__stripe" />
+        <ui:VisualElement name="icon" class="unit-icon">
+            <ui:Label name="icon-label" class="unit-icon__label" />
+        </ui:VisualElement>
+        <ui:VisualElement class="unit-row__main">
+            <ui:VisualElement class="unit-row__title">
+                <ui:VisualElement class="rarity-frame"><ui:Label name="rarity" class="rarity-badge" /><ui:VisualElement class="rarity-shine" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:Label name="name" class="unit-row__name" />
+                <ui:Label name="marked-badge" text="編成中" class="marked-badge" />
+            </ui:VisualElement>
+            <ui:Label name="meta" class="unit-row__meta" />
+        </ui:VisualElement>
+        <ui:VisualElement class="unit-row__stat">
+            <ui:Label text="COST" class="caption" />
+            <ui:Label name="cost" class="unit-row__value" />
+        </ui:VisualElement>
+        <ui:VisualElement class="unit-row__stat">
+            <ui:Label text="POWER" class="caption" />
+            <ui:Label name="power" class="unit-row__value" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

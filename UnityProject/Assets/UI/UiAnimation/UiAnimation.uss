@@ -1,0 +1,199 @@
+.anim-cards {
+    flex-grow: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: stretch;
+}
+
+.anim-card {
+    width: 48.5%;
+    height: 48%;
+    margin: 0 1.5% 1.5% 0;
+    padding: var(--space-5);
+    background-color: var(--color-panel);
+    border-radius: var(--radius);
+    align-items: stretch;
+}
+
+.anim-card__title {
+    margin-top: var(--space-1);
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+}
+
+.anim-card__body {
+    margin-top: var(--space-2);
+    color: var(--color-text-dim);
+    white-space: normal;
+}
+
+.anim-card__status {
+    margin: var(--space-3) 0;
+    -unity-text-align: middle-center;
+    color: var(--color-text-dim);
+}
+
+.app-root .anim-button {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-label);
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+.app-root .anim-button--primary {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+/* ---- Animator card ---- */
+.reward-stage {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.reward-glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 110px;
+    background-color: rgba(242, 178, 30, 0.35);
+    opacity: 0.5;
+}
+
+.reward-icon {
+    width: 150px;
+    height: 150px;
+    border-radius: 24px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-rarity-4);
+    border-width: 4px;
+    border-color: #ffe08a;
+}
+
+.reward-icon__label {
+    font-size: 72px;
+    -unity-font-style: bold;
+    color: #3a2600;
+}
+
+/* ---- UIAnimationClip card ---- */
+.badge-row {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.badge-cell {
+    align-items: center;
+}
+
+.anim-badge {
+    width: 110px;
+    height: 110px;
+    border-radius: 55px;
+    align-items: center;
+    justify-content: center;
+}
+
+.anim-badge__label {
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+    color: #ffffff;
+}
+
+.badge-caption {
+    margin-top: var(--space-4);
+    color: var(--color-text-dim);
+}
+
+.badge-spin {
+    background-color: var(--color-rarity-4);
+    animation: url("Clips/BadgeSpin.asset") 2s infinite;
+}
+
+.badge-pulse {
+    background-color: #e0457b;
+    animation: url("Clips/BadgePulse.asset") 700ms infinite alternate;
+}
+
+.badge-float {
+    background-color: var(--color-wind);
+    animation: url("Clips/BadgeFloat.asset") 1.4s 300ms infinite alternate;
+}
+
+.badge-row.is-paused .anim-badge {
+    animation-play-state: paused;
+}
+
+/* ---- Filter card ---- */
+.filter-target {
+    flex-grow: 1;
+    margin: var(--space-4) 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-panel-raised);
+    border-radius: var(--radius);
+}
+
+.filter-target__name {
+    margin-top: var(--space-4);
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+}
+
+.filter-target__meta {
+    margin-top: var(--space-1);
+    color: var(--color-text-dim);
+}
+
+/* ---- Timeline card: everything starts hidden; the Timeline tracks reveal it. ---- */
+.tl-stage {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tl-banner {
+    width: 90%;
+    padding: var(--space-3) 0;
+    align-items: center;
+    background-color: var(--color-accent);
+    border-radius: var(--radius);
+    opacity: 0;
+}
+
+.tl-banner__label {
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    color: var(--color-accent-text);
+}
+
+.tl-stars {
+    flex-direction: row;
+    margin-top: var(--space-3);
+}
+
+.tl-star {
+    margin: 0 var(--space-2);
+    font-size: 56px;
+    color: var(--color-rarity-4);
+    scale: 0 0;
+}
+
+.tl-caption {
+    margin-top: var(--space-2);
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+    color: #e0457b;
+    opacity: 0;
+}

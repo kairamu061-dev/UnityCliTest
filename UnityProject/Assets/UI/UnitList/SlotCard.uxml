@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="slot-card" picking-mode="Ignore">
+        <ui:VisualElement class="slot-card__empty" picking-mode="Ignore">
+            <ui:Label text="+" class="slot-card__plus" picking-mode="Ignore" />
+            <ui:Label text="ドラッグして編成" class="slot-card__empty-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="slot-card__filled" picking-mode="Ignore">
+            <ui:VisualElement name="icon" class="unit-icon" picking-mode="Ignore"><ui:Label name="icon-label" class="unit-icon__label" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:VisualElement class="slot-card__text" picking-mode="Ignore">
+                <ui:VisualElement class="rarity-frame" picking-mode="Ignore"><ui:Label name="rarity" class="rarity-badge" picking-mode="Ignore" /><ui:VisualElement class="rarity-shine" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:Label name="name" class="slot-card__name" picking-mode="Ignore" />
+                <ui:Label name="cost" class="slot-card__cost" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

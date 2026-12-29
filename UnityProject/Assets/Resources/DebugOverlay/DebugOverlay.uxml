@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="DebugOverlay.uss" />
+    <ui:VisualElement name="dbg-root" class="dbg-root" picking-mode="Ignore">
+        <ui:VisualElement class="dbg-panel" picking-mode="Ignore">
+            <ui:VisualElement class="dbg-fps-row">
+                <ui:Label name="dbg-fps" text="--" class="dbg-fps" />
+                <ui:Label text="FPS" class="dbg-fps-unit" />
+                <ui:Label name="dbg-scene" class="dbg-scene" />
+            </ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="Frame" class="dbg-key" /><ui:Label name="dbg-frame" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="CPU main" class="dbg-key" /><ui:Label name="dbg-cpu" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="GPU" class="dbg-key" /><ui:Label name="dbg-gpu" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-separator" />
+            <ui:VisualElement class="dbg-row"><ui:Label text="Draw calls" class="dbg-key" /><ui:Label name="dbg-drawcalls" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="SetPass" class="dbg-key" /><ui:Label name="dbg-setpass" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="Triangles" class="dbg-key" /><ui:Label name="dbg-triangles" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement name="dbg-row-srpbatcher" class="dbg-row"><ui:Label text="SRP Batcher*" class="dbg-key" /><ui:Label name="dbg-srpbatcher" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-separator" />
+            <ui:VisualElement class="dbg-row"><ui:Label text="Memory" class="dbg-key" /><ui:Label name="dbg-memory" class="dbg-value" /></ui:VisualElement>
+            <ui:VisualElement class="dbg-row"><ui:Label text="GC / frame" class="dbg-key" /><ui:Label name="dbg-gc" class="dbg-value" /></ui:VisualElement>
+            <ui:Label text="F3: 表示切り替え  * Editor のみ" class="dbg-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

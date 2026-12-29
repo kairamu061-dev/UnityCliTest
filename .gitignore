@@ -1,0 +1,28 @@
+# Unity generated
+UnityProject/[Ll]ibrary/
+UnityProject/[Tt]emp/
+UnityProject/[Oo]bj/
+UnityProject/[Ll]ogs/
+UnityProject/[Uu]ser[Ss]ettings/
+UnityProject/[Bb]uild/
+UnityProject/[Bb]uilds/
+UnityProject/MemoryCaptures/
+UnityProject/AgentCaptures/
+
+# IDE files Unity regenerates
+UnityProject/*.csproj
+UnityProject/*.sln
+UnityProject/.vs/
+UnityProject/.vscode/
+UnityProject/.idea/
+
+# Unused font left over from the font switch (locked by the Editor; delete after a restart)
+UnityProject/Assets/UI/Fonts/NotoSansJP-VF.ttf
+UnityProject/Assets/UI/Fonts/NotoSansJP-VF.ttf.meta
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,254 @@
+/* ---- Formation bar: six slots above the unit list ---- */
+.formation-bar {
+    flex-direction: row;
+    height: 200px;
+    margin-bottom: var(--space-4);
+    flex-shrink: 0;
+}
+
+.formation-summary {
+    width: 260px;
+    margin-right: var(--space-4);
+    padding: var(--space-4);
+    background-color: var(--color-panel);
+    border-radius: var(--radius);
+    justify-content: space-between;
+}
+
+.formation-summary__row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.formation-summary__key {
+    color: var(--color-text-dim);
+}
+
+.formation-summary__value {
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+}
+
+.formation-cost-bar {
+    height: 8px;
+    background-color: var(--color-panel-raised);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.formation-cost-fill {
+    width: 0;
+    height: 100%;
+    background-color: var(--color-accent);
+    border-radius: 4px;
+    transition-property: width, background-color;
+    transition-duration: 250ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.formation-cost-fill--high {
+    background-color: var(--color-rarity-4);
+}
+
+.formation-slots {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.formation-slot {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: var(--space-3);
+    padding: var(--space-3);
+    background-color: var(--color-panel);
+    border-width: 2px;
+    border-color: var(--color-border);
+    border-radius: 10px;
+    scale: 1 1;
+    translate: 0 0;
+    transition-property: border-color, background-color, scale, translate;
+    transition-duration: 140ms, 140ms, 160ms, 420ms;
+    transition-timing-function: ease-out-cubic, ease-out-cubic, ease-out-back, ease-out-elastic;
+}
+
+.formation-slot__index {
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    font-size: var(--font-caption);
+    -unity-font-style: bold;
+    color: var(--color-text-dim);
+}
+
+.slot-card-host {
+    flex-grow: 1;
+}
+
+.slot-card {
+    flex-grow: 1;
+}
+
+.slot-card__empty {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.slot-card__plus {
+    font-size: var(--font-display);
+    color: var(--color-border);
+}
+
+.slot-card__empty-text {
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+}
+
+.slot-card__filled {
+    display: none;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    scale: 1 1;
+    transition-property: opacity, scale;
+    transition-duration: 200ms, 380ms;
+    transition-timing-function: ease-out-cubic, ease-out-back;
+}
+
+.slot-card__filled--enter {
+    opacity: 0;
+    scale: 0.7 0.7;
+}
+
+.formation-slot--filled .slot-card__empty {
+    display: none;
+}
+
+.formation-slot--filled .slot-card__filled {
+    display: flex;
+}
+
+.formation-slot--filled {
+    background-color: var(--color-panel-raised);
+}
+
+.slot-card__text {
+    margin-top: var(--space-2);
+    align-items: center;
+}
+
+.slot-card__name {
+    margin-top: var(--space-1);
+    font-size: var(--font-body);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.slot-card__cost {
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+}
+
+/* Drop feedback */
+.formation-slot.drop-target {
+    border-color: var(--color-accent);
+    background-color: #1d2c44;
+    scale: 1.05 1.05;
+}
+
+.formation-slot.drop-invalid {
+    border-color: var(--color-fire);
+    background-color: #3a1f22;
+}
+
+.formation-slot--reject {
+    translate: 14px 0;
+    border-color: var(--color-fire);
+}
+
+/* The element a drag started from is dimmed while its ghost is moving. */
+.unit-row-host.dragging .unit-row,
+.unit-card-host.dragging .unit-card,
+.formation-slot.dragging .slot-card {
+    opacity: 0.35;
+}
+
+/* ---- Drag layer: the ghost card and the toast draw above everything ---- */
+.drag-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.drag-ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 320px;
+    height: 80px;
+    padding: 0 var(--space-3);
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--color-panel-raised);
+    border-width: 2px;
+    border-color: var(--color-accent);
+    border-radius: 10px;
+    rotate: -3deg;
+    opacity: 0.95;
+}
+
+.drag-ghost .unit-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+}
+
+.drag-ghost__text {
+    margin-left: var(--space-3);
+}
+
+.drag-ghost__name {
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+}
+
+.drag-ghost__hint {
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+}
+
+.drag-ghost--remove,
+.drag-ghost--invalid {
+    border-color: var(--color-fire);
+}
+
+.drag-ghost--remove .drag-ghost__hint,
+.drag-ghost--invalid .drag-ghost__hint {
+    color: var(--color-fire);
+}
+
+.formation-toast {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    top: 300px;
+    padding: var(--space-3) var(--space-4);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: #ffffff;
+    background-color: rgba(120, 30, 34, 0.95);
+    border-radius: var(--radius);
+    opacity: 0;
+    translate: 0 -10px;
+    transition-property: opacity, translate;
+    transition-duration: 200ms;
+}
+
+.formation-toast--visible {
+    opacity: 1;
+    translate: 0 0;
+}

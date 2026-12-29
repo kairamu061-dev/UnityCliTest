@@ -1,0 +1,6 @@
+{
+    "name": "Game",
+    "rootNamespace": "",
+    "references": ["Unity.Timeline", "Unity.UI.Shaders.UITK.Sample", "Unity.InputSystem"],
+    "autoReferenced": true
+}

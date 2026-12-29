@@ -1,0 +1,3 @@
+var c = UnityEngine.Object.FindAnyObjectByType<UiAnimationScreenController>();
+UnityEngine.UIElements.VisualElement Q(string n) => UnityEngine.UIElements.UQueryExtensions.Q(c.Root, n);
+return string.Format("t={0:0.00} {1} banner op={2:0.00} x={3:0} star1={4:0.00} star3={5:0.00} caption={6:0.00} | rewardY={7:0.0}", c.SequenceDirector.time, c.SequenceDirector.state, Q("tl-banner").resolvedStyle.opacity, Q("tl-banner").resolvedStyle.translate.x, Q("tl-star-1").resolvedStyle.scale.value.x, Q("tl-star-3").resolvedStyle.scale.value.x, Q("tl-caption").resolvedStyle.opacity, Q("reward-icon").resolvedStyle.translate.y);

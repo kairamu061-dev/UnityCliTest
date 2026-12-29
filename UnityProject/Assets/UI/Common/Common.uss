@@ -1,0 +1,105 @@
+.app-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--space-6);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-body);
+}
+
+.screen-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-5);
+    flex-shrink: 0;
+}
+
+.screen-title {
+    font-size: var(--font-heading);
+    -unity-font-style: bold;
+}
+
+.screen-subtitle {
+    margin-left: var(--space-4);
+    color: var(--color-text-dim);
+}
+
+.caption {
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+    letter-spacing: 2px;
+}
+
+.app-root .back-button {
+    margin: 0 var(--space-5) 0 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+.segmented {
+    flex-direction: row;
+}
+
+.app-root .segmented-button {
+    margin: 0 var(--space-1) 0 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-body);
+    color: var(--color-text-dim);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+.app-root .segmented-button.is-selected {
+    color: var(--color-accent-text);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+/* Interactive states shared by every button. */
+.app-root .unity-button {
+    transition-property: background-color, color, border-color, scale;
+    transition-duration: 150ms;
+}
+
+.app-root .unity-button:hover {
+    background-color: var(--color-button-hover);
+    color: var(--color-text);
+}
+
+.app-root .unity-button:focus {
+    border-color: var(--color-accent);
+}
+
+.app-root .unity-button:active {
+    background-color: var(--color-button-pressed);
+    scale: 0.97 0.97;
+}
+
+.app-root .segmented-button.is-selected:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-accent-text);
+}
+
+/* Screen entrance: elements with .motion-enter fade and rise in when .motion-enter--hidden is removed. */
+.motion-enter {
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 380ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.motion-enter--hidden {
+    opacity: 0;
+    translate: 0 24px;
+}

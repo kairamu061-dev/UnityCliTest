@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="UiFxLayering.uss" />
+    <ui:VisualElement name="sign" class="app-root world-sign">
+        <ui:Label text="WORLD SPACE UI" class="world-sign__caption" />
+        <ui:Label text="ワールド空間の看板" class="world-sign__title" />
+        <ui:Label text="手前の粒子は看板の上に、奥の粒子は看板の後ろに見えるか？" class="world-sign__body" />
+    </ui:VisualElement>
+</ui:UXML>
