@@ -62,6 +62,7 @@ public sealed class AdvScreenController : MonoBehaviour
     /// <summary>True while the screen goes dark and back for a 暗転: taps wait.</summary>
     public bool IsTransitioning { get; private set; }
     public bool IsTyping => m_Typewriter != null && m_Typewriter.IsTyping;
+    /// <summary>The text window's contents, with its rich text tags.</summary>
     public string ShownText => m_Text?.text;
     public string CurrentBackground { get; private set; } = "";
     public string Place => m_InfoPlace?.text;
@@ -288,7 +289,7 @@ public sealed class AdvScreenController : MonoBehaviour
         m_Next.style.visibility = Visibility.Hidden;
         m_Log.Add((line.speaker, line.text));
         AddLogEntry(line.speaker, line.text, character);
-        m_Typewriter.Start(line.text);
+        m_Typewriter.Start(UiRichText.Format(line.text));
     }
 
     void OnTextCompleted()
@@ -387,7 +388,7 @@ public sealed class AdvScreenController : MonoBehaviour
             name.style.color = character != null ? character.color : Color.white;
             entry.Add(name);
         }
-        var body = new Label(text);
+        var body = new Label(UiRichText.Format(text));
         body.AddToClassList("adv-log__text");
         entry.Add(body);
         m_LogList.Add(entry);

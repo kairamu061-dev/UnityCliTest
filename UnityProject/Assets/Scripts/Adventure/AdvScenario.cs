@@ -139,6 +139,23 @@ public sealed class AdvScenario : ScriptableObject
 /// <summary>Finds mistakes in a scenario: names, expressions and backgrounds that don't exist, and so on.</summary>
 public static class AdvScenarioValidator
 {
+    /// <summary>【】 and &lt;color&gt; that are opened and not closed (or the other way round) would colour the rest of the line.</summary>
+    public static void CheckMarkup(string text, string at, List<string> issues)
+    {
+        if (Count(text, "【") != Count(text, "】"))
+            issues.Add($"{at}: 【 と 】 の数が合っていません");
+        if (Count(text, "<color") != Count(text, "</color>"))
+            issues.Add($"{at}: <color> と </color> の数が合っていません");
+    }
+
+    static int Count(string text, string part)
+    {
+        var count = 0;
+        for (var i = text.IndexOf(part, System.StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, System.StringComparison.Ordinal))
+            count++;
+        return count;
+    }
+
     public static List<string> Validate(AdvScenario scenario)
     {
         var issues = new List<string>();
@@ -164,6 +181,8 @@ public static class AdvScenarioValidator
             var at = $"{i + 1} 行目";
             if (string.IsNullOrWhiteSpace(line.text))
                 issues.Add($"{at}: 文章がありません");
+            else
+                CheckMarkup(line.text, at, issues);
             if (!string.IsNullOrEmpty(line.speaker) && scenario.Character(line.speaker) == null)
                 issues.Add($"{at}: 話す人「{line.speaker}」が登場人物にいません");
             if (!string.IsNullOrEmpty(line.background) && scenario.Background(line.background) == null)

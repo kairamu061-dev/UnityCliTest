@@ -188,6 +188,21 @@ public class AdventureTest : RuntimeUITestFixture
         simulate.Click(Q<Button>("adv-demo-toggle"));
         Step(16);
 
+        // 5b. Rich text: 【流星群】 is typed in the emphasis colour, and no half tag ever shows while typing.
+        AdvanceTo(6);
+        var sawColour = false;
+        for (var i = 0; i < 80 && m_Screen.IsTyping; i++)
+        {
+            Step(32);
+            var shownNow = m_Screen.ShownText;
+            Assert.That(System.Text.RegularExpressions.Regex.IsMatch(shownNow, "<[^ >]+$"), Is.False, $"half a tag: {shownNow}");
+            sawColour |= shownNow.Contains("<color=" + UiRichText.EmphasisColor + ">【");
+        }
+        Assert.That(sawColour, Is.True, "the emphasis is coloured while it is being typed");
+        Assert.That(m_Screen.ShownText, Does.Contain("<color=" + UiRichText.EmphasisColor + ">【流星群】</color>"));
+        Assert.That(Q<Label>("adv-text").enableRichText, Is.True);
+        yield return Capture("adv-emphasis");
+
         // 6. 暗転 to the night street: taps wait while it is dark; the place, the time and the background change.
         AdvanceTo(14);
         NextLine();

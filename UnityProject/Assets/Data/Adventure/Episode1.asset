@@ -111,7 +111,7 @@ MonoBehaviour:
     action: 0
     effect: 0
   - speaker: "\u30DF\u30CA"
-    text: "\u3048\u3063\u3001\u77E5\u3089\u306A\u3044\u306E\uFF01\uFF1F\u3000\u4ECA\u591C\u306F\u6D41\u661F\u7FA4\u306A\u3093\u3060\u3088\uFF01"
+    text: "\u3048\u3063\u3001\u77E5\u3089\u306A\u3044\u306E\uFF01\uFF1F\u3000\u4ECA\u591C\u306F\u3010\u6D41\u661F\u7FA4\u3011\u306A\u3093\u3060\u3088\uFF01"
     background: 
     transition: 0
     place: 
@@ -195,7 +195,7 @@ MonoBehaviour:
     action: 0
     effect: 0
   - speaker: "\u30DF\u30CA"
-    text: "\u3084\u3063\u305F\uFF01\u3000\u3058\u3083\u3042\u30017\u6642\u306B\u6B63\u9580\u306D\uFF01"
+    text: "\u3084\u3063\u305F\uFF01\u3000\u3058\u3083\u3042\u3001<color=#ff9cc6>7\u6642\u306B\u6B63\u9580</color>\u306D\uFF01"
     background: 
     transition: 0
     place: 
@@ -315,7 +315,7 @@ MonoBehaviour:
     action: 5
     effect: 2
   - speaker: "\u30DF\u30CA"
-    text: "\u6628\u65E5\u306F\u3042\u308A\u304C\u3068\u306D\u3002\u2026\u2026\u307E\u305F\u3001\u4E00\u7DD2\u306B\u898B\u3088\u3046\uFF1F"
+    text: "\u6628\u65E5\u306F\u3042\u308A\u304C\u3068\u306D\u3002\u2026\u2026\u307E\u305F\u3001<b>\u4E00\u7DD2\u306B</b>\u898B\u3088\u3046\uFF1F"
     background: 
     transition: 0
     place: 

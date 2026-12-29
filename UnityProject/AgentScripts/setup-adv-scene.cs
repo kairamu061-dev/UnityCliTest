@@ -26,14 +26,14 @@ if (UnityEditor.AssetDatabase.LoadAssetAtPath<AdvScenario>(scenarioPath) == null
     var l4 = L("ミナ", "うん。でも、もう終わり！"); l4.expression = "smile"; l4.action = AdvAction.Nod;
     var l5 = L("ミナ", "ねえねえ、今日の夜って空いてる？"); l5.action = AdvAction.Hop;
     L("リオ", "夜？　何かあるの？");
-    var l7 = L("ミナ", "えっ、知らないの！？　今夜は流星群なんだよ！"); l7.expression = "surprised"; l7.action = AdvAction.Surprise; l7.effect = AdvEffect.Flash;
+    var l7 = L("ミナ", "えっ、知らないの！？　今夜は【流星群】なんだよ！"); l7.expression = "surprised"; l7.action = AdvAction.Surprise; l7.effect = AdvEffect.Flash;
     var l8 = L("ミナ", "だから……一緒に見ようよ。"); l8.expression = "normal"; l8.action = AdvAction.LeanIn;
     L("リオ", "夜の学校は入れないだろ。");
     var l10 = L("ミナ", "もう、そういうところ！"); l10.expression = "angry"; l10.action = AdvAction.Tremble;
     var l11 = L("ミナ", "……ううん、怒ってないよ。ちょっとだけ。"); l11.expression = "normal"; l11.action = AdvAction.ShakeHead;
     var l12 = L("ミナ", "でも、だめなら……ひとりで見るね。"); l12.expression = "sad"; l12.action = AdvAction.Droop;
     L("リオ", "わかったよ。正門の前なら見えるだろ。");
-    var l14 = L("ミナ", "やった！　じゃあ、7時に正門ね！"); l14.expression = "smile"; l14.action = AdvAction.Spin;
+    var l14 = L("ミナ", "やった！　じゃあ、<color=#ff9cc6>7時に正門</color>ね！"); l14.expression = "smile"; l14.action = AdvAction.Spin;
     var l15 = L("", "そう言うと、ミナは駆け足で教室を出ていった。"); l15.character = AdvCharacterChange.Exit;
     var l16 = L("", "夜。約束の正門の前。");
     l16.background = "street_night"; l16.transition = AdvTransition.FadeBlack; l16.place = "学校前の通り"; l16.time = "4月8日　19:00";
@@ -45,7 +45,7 @@ if (UnityEditor.AssetDatabase.LoadAssetAtPath<AdvScenario>(scenarioPath) == null
     var l22 = L("", "次の日の昼休み。屋上には、気持ちのいい風が吹いていた。");
     l22.background = "rooftop"; l22.transition = AdvTransition.FadeBlack; l22.place = "屋上"; l22.time = "4月9日　12:10";
     var l23 = L("ミナ", "わっ、風つよい！"); l23.character = AdvCharacterChange.Enter; l23.position = AdvStagePosition.Left; l23.expression = "surprised"; l23.action = AdvAction.Surprise; l23.effect = AdvEffect.ScreenShake;
-    var l24 = L("ミナ", "昨日はありがとね。……また、一緒に見よう？"); l24.position = AdvStagePosition.Center; l24.expression = "normal";
+    var l24 = L("ミナ", "昨日はありがとね。……また、<b>一緒に</b>見よう？"); l24.position = AdvStagePosition.Center; l24.expression = "normal";
     L("リオ", "うん。約束だ。");
     var l26 = L("ミナ", "えへへ。約束！"); l26.expression = "smile"; l26.action = AdvAction.Hop;
     UnityEditor.AssetDatabase.CreateAsset(s, scenarioPath);

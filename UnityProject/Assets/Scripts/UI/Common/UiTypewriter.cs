@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// Types a text into a label a few characters at a time, on panel time (so UI tests can step it).
+/// Rich text tags (&lt;color&gt;, &lt;b&gt; …) are typed as a whole: they take no time and never show half-typed.
 /// Shared by the story map's reader and the adventure screen's text window.
 /// </summary>
 public sealed class UiTypewriter
@@ -11,6 +12,7 @@ public sealed class UiTypewriter
     readonly Label m_Label;
     IVisualElementScheduledItem m_Typing;
     float m_Shown;
+    int m_VisibleLength;
 
     public UiTypewriter(Label label, float charactersPerSecond)
     {
@@ -31,7 +33,8 @@ public sealed class UiTypewriter
         Text = text ?? "";
         m_Label.text = "";
         m_Shown = 0f;
-        if (Text.Length == 0)
+        m_VisibleLength = UiRichText.VisibleLength(Text);
+        if (m_VisibleLength == 0)
         {
             Finish();
             return;
@@ -39,9 +42,9 @@ public sealed class UiTypewriter
         m_Typing = m_Label.schedule.Execute(timer =>
         {
             m_Shown += timer.deltaTime / 1000f * CharactersPerSecond;
-            var count = Mathf.Min(Text.Length, Mathf.FloorToInt(m_Shown));
-            m_Label.text = Text.Substring(0, count);
-            if (count >= Text.Length)
+            var count = Mathf.Min(m_VisibleLength, Mathf.FloorToInt(m_Shown));
+            m_Label.text = UiRichText.Slice(Text, count);
+            if (count >= m_VisibleLength)
                 Finish();
         }).Every(16);
     }

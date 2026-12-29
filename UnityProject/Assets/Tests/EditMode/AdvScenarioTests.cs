@@ -38,6 +38,8 @@ public class AdvScenarioTests
         s.lines.Add(new AdvLine { speaker = "ミナ", text = "登場", character = AdvCharacterChange.Enter });
         s.lines.Add(new AdvLine { speaker = "ミナ", text = "ない表情", expression = "angry" });
         s.lines.Add(new AdvLine { speaker = "ミナ", text = "" });
+        s.lines.Add(new AdvLine { speaker = "ミナ", text = "【閉じ忘れ" });
+        s.lines.Add(new AdvLine { speaker = "ミナ", text = "<color=#f00>閉じ忘れ" });
 
         var issues = AdvScenarioValidator.Validate(s);
         Debug.Log("[UI check] adventure validator: " + string.Join(" / ", issues));
@@ -47,6 +49,8 @@ public class AdvScenarioTests
         Assert.That(issues, Has.Some.Contains("4 行目: 表情・動き・位置の指定がありますが"));
         Assert.That(issues, Has.Some.Contains("表情「angry」がありません"));
         Assert.That(issues, Has.Some.Contains("7 行目: 文章がありません"));
+        Assert.That(issues, Has.Some.Contains("8 行目: 【 と 】"));
+        Assert.That(issues, Has.Some.Contains("9 行目: <color> と </color>"));
         Assert.That(issues, Has.None.Contains("5 行目"), "a valid entrance is not a mistake");
         Object.DestroyImmediate(s);
     }
@@ -70,4 +74,33 @@ public class AdvScenarioTests
     }
 
     static float Distance(AdvPose p) => p.Offset.magnitude + Mathf.Abs(p.Rotate) / 90f + (p.Scale - Vector2.one).magnitude;
+
+    [Test]
+    public void Emphasis_ColoursTheBracketedWord()
+    {
+        Assert.That(UiRichText.Format("今夜は【流星群】なんだよ"),
+            Is.EqualTo($"今夜は<color={UiRichText.EmphasisColor}>【流星群】</color>なんだよ"));
+        Assert.That(UiRichText.Format("【A】と【B】"), Does.Contain("【A】</color>と<color="));
+        Assert.That(UiRichText.Format("閉じない【だけ"), Is.EqualTo("閉じない【だけ"), "an unclosed 【 is left alone");
+        Assert.That(UiRichText.Format("<b>太字</b>"), Is.EqualTo("<b>太字</b>"), "hand-written tags pass through");
+    }
+
+    [Test]
+    public void Slice_NeverCutsATag()
+    {
+        var text = "今夜は<color=#ffd54a>【流星群】</color>だよ < ほんと";
+        Assert.That(UiRichText.VisibleLength(text), Is.EqualTo("今夜は【流星群】だよ < ほんと".Length), "tags don't count; a lone < does");
+        var shown = new List<string>();
+        for (var n = 0; n <= UiRichText.VisibleLength(text); n++)
+        {
+            var part = UiRichText.Slice(text, n);
+            shown.Add(part);
+            // No half tag at the end: every '<' that starts a tag has its '>'.
+            Assert.That(System.Text.RegularExpressions.Regex.IsMatch(part, "<[^ >]+$"), Is.False, $"half a tag at {n}: {part}");
+        }
+        Debug.Log("[UI check] slice: " + string.Join(" | ", shown.GetRange(2, 4)));
+        Assert.That(UiRichText.Slice(text, 4), Is.EqualTo("今夜は<color=#ffd54a>【"), "the coloured part is coloured from its first character");
+        Assert.That(UiRichText.Slice(text, 3), Is.EqualTo("今夜は"));
+        Assert.That(UiRichText.Slice(text, 999), Is.EqualTo(text));
+    }
 }

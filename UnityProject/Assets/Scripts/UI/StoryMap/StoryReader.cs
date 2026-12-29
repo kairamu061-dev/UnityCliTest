@@ -120,7 +120,7 @@ public sealed class StoryReader
         m_Text.EnableInClassList("story-reader__text--narration", narration);
         m_Page.text = $"{index + 1} / {m_ChapterData.Lines.Count}";
         m_Next.style.visibility = Visibility.Hidden;
-        m_Typewriter.Start(line.Text);
+        m_Typewriter.Start(UiRichText.Format(line.Text));
     }
 
     void Finish()

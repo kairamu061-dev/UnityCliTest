@@ -248,7 +248,7 @@
     right: 0;
     bottom: 0;
     padding: 60px 12% 40px 12%;
-    background-color: rgba(4, 6, 12, 0.9);
+    background-color: rgba(4, 6, 12, 0.97);
     display: none;
 }
 
