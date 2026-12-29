@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Verification/StoryMap.unity
     guid: 22f02407fae44a24ea461b91b5fb73b4
+  - enabled: 1
+    path: Assets/Scenes/Verification/Adventure.unity
+    guid: 4128bf9509bfab64d99ed22168ecb191
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}

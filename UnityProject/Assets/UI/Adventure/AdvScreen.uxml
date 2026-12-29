@@ -1,0 +1,51 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="Adventure.uss" />
+    <ui:VisualElement name="screen" class="app-root adv-screen">
+        <!-- The stage: a tap anywhere on it finishes the text, or goes to the next line. -->
+        <ui:VisualElement name="adv-stage" class="adv-stage">
+            <ui:VisualElement name="bg-back" class="adv-bg" picking-mode="Ignore" />
+            <ui:VisualElement name="bg-front" class="adv-bg" picking-mode="Ignore" />
+            <!-- The character: slot (place, entrance) > action (one-shot) > idle (breathing) > pictures. -->
+            <ui:VisualElement name="char-slot" class="adv-char" picking-mode="Ignore">
+                <ui:VisualElement name="char-action" class="adv-char__layer" picking-mode="Ignore">
+                    <ui:VisualElement name="char-idle" class="adv-char__layer" picking-mode="Ignore">
+                        <ui:VisualElement name="char-image-back" class="adv-char__image" picking-mode="Ignore" />
+                        <ui:VisualElement name="char-image" class="adv-char__image" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="adv-flash" class="adv-flash" picking-mode="Ignore" />
+            <ui:VisualElement name="adv-info" class="adv-info" picking-mode="Ignore">
+                <ui:Label name="info-chapter" class="adv-info__chapter" picking-mode="Ignore" />
+                <ui:Label name="info-place" class="adv-info__place" picking-mode="Ignore" />
+                <ui:Label name="info-time" class="adv-info__time" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="adv-window" class="adv-window" picking-mode="Ignore">
+                <ui:VisualElement name="adv-name-plate" class="adv-window__name" picking-mode="Ignore">
+                    <ui:Label name="adv-name" class="adv-window__name-label" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="adv-text" class="adv-window__text" picking-mode="Ignore" />
+                <ui:Label name="adv-next" text="▼" class="adv-window__next" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="adv-black" class="adv-black" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="adv-tools" class="adv-tools">
+            <ui:Button name="adv-log-button" text="ログ" class="adv-tool" />
+            <ui:Button name="adv-auto" text="オート" class="adv-tool" />
+            <ui:Button name="adv-hide" text="非表示" class="adv-tool" />
+            <ui:Button name="adv-demo-toggle" text="演出テスト" class="adv-tool" />
+            <ui:Button name="back-button" text="戻る" class="adv-tool" />
+        </ui:VisualElement>
+        <ui:ScrollView name="adv-demo" class="adv-demo" />
+        <ui:VisualElement name="adv-log" class="adv-log">
+            <ui:Label text="ログ（タップで閉じる）" class="adv-log__title" />
+            <ui:ScrollView name="adv-log-list" class="adv-log__list" />
+        </ui:VisualElement>
+        <ui:VisualElement name="adv-end" class="adv-end">
+            <ui:Label text="おわり" class="adv-end__title" />
+            <ui:Button name="adv-restart" text="もう一度" class="adv-tool adv-end__button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

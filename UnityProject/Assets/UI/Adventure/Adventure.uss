@@ -1,0 +1,306 @@
+.adv-screen {
+    padding: 0;
+    background-color: #000000;
+}
+
+.adv-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.adv-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* ---- Character: sizes and the horizontal place come from code (AdvCharacterView) ---- */
+.adv-char {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+}
+
+.adv-char__layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    /* Every motion pivots at the feet. */
+    transform-origin: 50% 100%;
+}
+
+.adv-char__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.adv-flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ffffff;
+    opacity: 0;
+}
+
+.adv-black {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #000000;
+    opacity: 0;
+}
+
+/* ---- Top left: chapter, place, time ---- */
+.adv-info {
+    position: absolute;
+    left: 28px;
+    top: 24px;
+    padding: 10px 22px 12px 18px;
+    border-left-width: 6px;
+    border-color: #f4cf6a;
+    border-radius: 0 10px 10px 0;
+    background-color: rgba(10, 12, 20, 0.72);
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 450ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.adv-info--enter {
+    opacity: 0;
+    translate: -40px 0;
+}
+
+.adv-info__chapter {
+    font-size: 16px;
+    color: #f4cf6a;
+    -unity-font-style: bold;
+}
+
+.adv-info__place {
+    font-size: 28px;
+    color: #ffffff;
+    -unity-font-style: bold;
+}
+
+.adv-info__time {
+    font-size: 18px;
+    color: #c9d3e0;
+}
+
+/* ---- Text window ---- */
+.adv-window {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 28px;
+    height: 27%;
+    min-height: 170px;
+    padding: 46px 52px 24px 52px;
+    border-width: 2px;
+    border-color: rgba(244, 207, 106, 0.75);
+    border-radius: 18px;
+    background-color: rgba(12, 16, 28, 0.86);
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 220ms;
+}
+
+.adv--ui-hidden .adv-window,
+.adv--ui-hidden .adv-info {
+    opacity: 0;
+}
+
+.adv--ui-hidden .adv-window {
+    translate: 0 30px;
+}
+
+.adv-window__name {
+    position: absolute;
+    left: 36px;
+    top: -24px;
+    padding: 6px 26px;
+    border-radius: 10px;
+    background-color: #f4cf6a;
+}
+
+.adv-window__name-label {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: #1a1400;
+}
+
+.adv-window__text {
+    font-size: 30px;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.adv-window__text--narration {
+    color: #c9d3e0;
+}
+
+.adv-window__next {
+    position: absolute;
+    right: 30px;
+    bottom: 16px;
+    font-size: 22px;
+    color: #f4cf6a;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 400ms;
+}
+
+.adv-window__next--dim {
+    opacity: 0.2;
+}
+
+/* ---- Buttons (top right) ---- */
+.adv-tools {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    flex-direction: row;
+}
+
+.app-root .adv-tool {
+    margin: 0 0 0 8px;
+    padding: 6px 16px;
+    font-size: var(--font-body);
+    color: var(--color-text);
+    background-color: rgba(20, 24, 34, 0.82);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 16px;
+}
+
+.app-root .adv-tool.is-on {
+    color: #1a1400;
+    background-color: #f4cf6a;
+    border-color: #f4cf6a;
+}
+
+/* ---- 演出テスト: every motion on a button ---- */
+.adv-demo {
+    position: absolute;
+    right: 20px;
+    top: 70px;
+    width: 300px;
+    max-height: 64%;
+    padding: 10px;
+    border-radius: 12px;
+    background-color: rgba(14, 18, 28, 0.9);
+    border-width: 1px;
+    border-color: var(--color-border);
+    display: none;
+}
+
+.adv-demo--open {
+    display: flex;
+}
+
+.adv-demo__heading {
+    margin: 8px 0 4px 2px;
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+}
+
+.adv-demo__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.app-root .adv-demo__button {
+    margin: 2px;
+    padding: 4px 10px;
+    font-size: 15px;
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 6px;
+}
+
+/* ---- Log ---- */
+.adv-log {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 60px 12% 40px 12%;
+    background-color: rgba(4, 6, 12, 0.9);
+    display: none;
+}
+
+.adv-log--open {
+    display: flex;
+}
+
+.adv-log__title {
+    font-size: var(--font-label);
+    color: #f4cf6a;
+    margin-bottom: 12px;
+}
+
+.adv-log__list {
+    flex-grow: 1;
+}
+
+.adv-log__entry {
+    margin-bottom: 14px;
+}
+
+.adv-log__speaker {
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.adv-log__text {
+    font-size: 22px;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+/* ---- End ---- */
+.adv-end {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: none;
+}
+
+.adv-end--open {
+    display: flex;
+}
+
+.adv-end__title {
+    font-size: 56px;
+    -unity-font-style: bold;
+    color: #ffffff;
+    margin-bottom: 24px;
+}

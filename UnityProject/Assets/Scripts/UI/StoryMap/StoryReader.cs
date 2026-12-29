@@ -25,9 +25,8 @@ public sealed class StoryReader
 
     StoryChapter m_ChapterData;
     Action m_OnFinished;
-    IVisualElementScheduledItem m_Typing;
+    readonly UiTypewriter m_Typewriter;
     IVisualElementScheduledItem m_Blink;
-    float m_Shown;
 
     public StoryReader(VisualElement root, Action<IVisualElementScheduledItem> track)
     {
@@ -42,6 +41,8 @@ public sealed class StoryReader
         m_Next = root.Q<Label>("reader-next");
         m_Page = root.Q<Label>("reader-page");
         m_Skip = root.Q<Button>("reader-skip");
+        m_Typewriter = new UiTypewriter(m_Text, CharactersPerSecond);
+        m_Typewriter.Completed += () => m_Next.style.visibility = Visibility.Visible;
         m_Skip.clicked += Skip;
         // A tap anywhere advances, except on スキップ, which has its own action.
         m_Root.RegisterCallback<ClickEvent>(evt =>
@@ -55,7 +56,7 @@ public sealed class StoryReader
 
     public bool IsOpen => m_Root.style.display == DisplayStyle.Flex;
     public int LineIndex { get; private set; } = -1;
-    public bool IsTyping => m_Typing != null && m_Typing.isActive;
+    public bool IsTyping => m_Typewriter.IsTyping;
     public string ShownText => m_Text.text;
     public StoryLine CurrentLine => m_ChapterData != null && LineIndex >= 0 ? m_ChapterData.Lines[LineIndex] : null;
 
@@ -81,7 +82,7 @@ public sealed class StoryReader
             return;
         if (IsTyping)
         {
-            FinishTyping();
+            m_Typewriter.Finish();
             return;
         }
         if (LineIndex + 1 < m_ChapterData.Lines.Count)
@@ -119,25 +120,7 @@ public sealed class StoryReader
         m_Text.EnableInClassList("story-reader__text--narration", narration);
         m_Page.text = $"{index + 1} / {m_ChapterData.Lines.Count}";
         m_Next.style.visibility = Visibility.Hidden;
-        m_Text.text = "";
-        m_Shown = 0f;
-        m_Typing?.Pause();
-        m_Typing = m_Text.schedule.Execute(timer =>
-        {
-            m_Shown += timer.deltaTime / 1000f * CharactersPerSecond;
-            var count = Mathf.Min(line.Text.Length, Mathf.FloorToInt(m_Shown));
-            m_Text.text = line.Text.Substring(0, count);
-            if (count >= line.Text.Length)
-                FinishTyping();
-        }).Every(16);
-    }
-
-    void FinishTyping()
-    {
-        m_Typing?.Pause();
-        m_Typing = null;
-        m_Text.text = m_ChapterData.Lines[LineIndex].Text;
-        m_Next.style.visibility = Visibility.Visible;
+        m_Typewriter.Start(line.Text);
     }
 
     void Finish()
@@ -149,8 +132,7 @@ public sealed class StoryReader
 
     void StopTimers()
     {
-        m_Typing?.Pause();
-        m_Typing = null;
+        m_Typewriter.Stop();
         m_Blink?.Pause();
         m_Blink = null;
     }
