@@ -24,12 +24,17 @@ public partial class StoryPathLine : VisualElement
         generateVisualContent += Draw;
     }
 
-    public Vector2 From { get; set; }
-    public Vector2 To { get; set; }
+    Vector2 m_From, m_To;
+    float m_Bend = 0.18f;
+    bool m_Dashed;
+
+    // Every setter repaints: the Story Map Editor changes these while the line is on screen.
+    public Vector2 From { get => m_From; set { m_From = value; MarkDirtyRepaint(); } }
+    public Vector2 To { get => m_To; set { m_To = value; MarkDirtyRepaint(); } }
     /// <summary>How far the curve bows out to the side, as a share of its length (the sign picks the side).</summary>
-    public float Bend { get; set; } = 0.18f;
+    public float Bend { get => m_Bend; set { m_Bend = value; MarkDirtyRepaint(); } }
     /// <summary>A dashed line (a sea route) instead of a solid road.</summary>
-    public bool Dashed { get; set; }
+    public bool Dashed { get => m_Dashed; set { m_Dashed = value; MarkDirtyRepaint(); } }
     public const float DashLength = 18f;
     public const float DashGap = 14f;
 
@@ -120,8 +125,7 @@ public partial class StoryPathLine : VisualElement
     {
         var a = new Vector2(rect.x + From.x * rect.width, rect.y + From.y * rect.height);
         var b = new Vector2(rect.x + To.x * rect.width, rect.y + To.y * rect.height);
-        var side = new Vector2(-(b - a).y, (b - a).x);
-        var control = (a + b) * 0.5f + side * Bend;
+        var control = ControlPoint(a, b, Bend);
         m_Points.Clear();
         m_Lengths.Clear();
         for (var i = 0; i <= Samples; i++)
@@ -133,6 +137,22 @@ public partial class StoryPathLine : VisualElement
             m_Points.Add(point);
         }
     }
+
+    /// <summary>The curve's control point, in the same space as the ends.</summary>
+    public static Vector2 ControlPoint(Vector2 a, Vector2 b, float bend) => (a + b) * 0.5f + Side(a, b) * bend;
+
+    /// <summary>The point halfway along the curve (t = 0.5), where the Story Map Editor shows the bend handle.</summary>
+    public static Vector2 Midpoint(Vector2 a, Vector2 b, float bend) => (a + b) * 0.5f + Side(a, b) * (bend * 0.5f);
+
+    /// <summary>The bend that puts the curve's midpoint as close as it can get to <paramref name="midpoint"/>.</summary>
+    public static float BendThrough(Vector2 a, Vector2 b, Vector2 midpoint)
+    {
+        var side = Side(a, b);
+        var lengthSquared = side.sqrMagnitude;
+        return lengthSquared > 0f ? 2f * Vector2.Dot(midpoint - (a + b) * 0.5f, side) / lengthSquared : 0f;
+    }
+
+    static Vector2 Side(Vector2 a, Vector2 b) => new Vector2(-(b - a).y, (b - a).x);
 
     Vector2 PointAt(float length)
     {

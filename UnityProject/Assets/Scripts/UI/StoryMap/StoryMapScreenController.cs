@@ -19,7 +19,10 @@ public sealed class StoryMapScreenController : MonoBehaviour
 
     const string HiddenClass = "story-node--hidden";
 
-    [SerializeField] List<StoryMapAsset> maps = new List<StoryMapAsset>();
+    [SerializeField] StoryMapCatalog catalog;
+
+    // The maps on screen: the catalog's, unless a test or tool set its own with SetMaps.
+    List<StoryMapAsset> maps = new List<StoryMapAsset>();
 
     PanelRenderer m_PanelRenderer;
     int m_UIVersion = -1;
@@ -64,7 +67,9 @@ public sealed class StoryMapScreenController : MonoBehaviour
         return m_Progress[mapIndex];
     }
 
-    /// <summary>For tests and tools: the maps to show, before the UI is built.</summary>
+    public StoryMapCatalog Catalog => catalog;
+
+    /// <summary>For tests and tools: the maps to show instead of the catalog's, before the UI is built.</summary>
     public void SetMaps(IEnumerable<StoryMapAsset> list)
     {
         maps = new List<StoryMapAsset>(list);
@@ -74,6 +79,8 @@ public sealed class StoryMapScreenController : MonoBehaviour
 
     void Awake()
     {
+        if (maps.Count == 0 && catalog)
+            maps = new List<StoryMapAsset>(catalog.Maps);
         // An empty entry in the list (a deleted asset, say) is skipped rather than breaking the screen.
         maps.RemoveAll(m => m == null);
         m_PanelRenderer = GetComponent<PanelRenderer>();

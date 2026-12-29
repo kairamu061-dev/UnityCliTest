@@ -5,19 +5,19 @@ using UnityEngine;
 public enum StoryTerrainKind
 {
     /// <summary>A closed, smoothed shape with a coastline. Stage icons must sit on one.</summary>
-    Land,
+    [InspectorName("陸")] Land,
     /// <summary>A closed, smoothed shape without an outline (desert, lake, snowfield...).</summary>
-    Area,
+    [InspectorName("エリア（砂漠・湖・雪原など）")] Area,
     /// <summary>An open, smoothed line; size is its width in pixels.</summary>
-    River,
+    [InspectorName("川（大きさ = 太さ px）")] River,
     /// <summary>A circle at each point; size is the radius as a share of the map height.</summary>
-    Trees,
+    [InspectorName("木（大きさ = 半径、高さに対する割合）")] Trees,
     /// <summary>A snow-capped mountain at each point; size is its height as a share of the map height.</summary>
-    Peaks,
+    [InspectorName("山（大きさ = 高さ、高さに対する割合）")] Peaks,
 }
 
 /// <summary>How the route that leads to a stage is drawn.</summary>
-public enum StoryRouteStyle { Road, SeaRoute }
+public enum StoryRouteStyle { [InspectorName("道")] Road, [InspectorName("点線の航路")] SeaRoute }
 
 [Serializable]
 public sealed class StoryTerrainLayer

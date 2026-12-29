@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:Style src="StoryMapEditorWindow.uss" />
+    <ui:VisualElement name="sme-root" class="sme-root">
+        <ui:VisualElement class="sme-main">
+            <uie:Toolbar class="sme-toolbar">
+                <uie:ObjectField name="map-field" class="sme-map-field" />
+                <uie:ToolbarButton name="new-map" text="新規マップ…" />
+                <uie:ToolbarSpacer class="sme-spacer" />
+                <ui:Label name="issue-count" class="sme-issue-count" />
+            </uie:Toolbar>
+            <ui:VisualElement name="canvas-frame" class="sme-canvas-frame">
+                <ui:Label name="empty-message" text="編集するマップを選ぶか、新規マップを作ってください" class="sme-empty" />
+            </ui:VisualElement>
+            <ui:Label name="help" class="sme-help" text="ステージ: ドラッグで移動　◆: ドラッグで道の曲がり具合　地形: レイヤーを選ぶと点が出る（ドラッグで移動、地図をダブルクリックで追加、Delete で削除）　Ctrl+Z で元に戻す" />
+        </ui:VisualElement>
+        <ui:ScrollView name="side" class="sme-side">
+            <ui:Foldout name="issues-foldout" text="チェック" class="sme-section">
+                <ui:VisualElement name="issues" class="sme-issues" />
+            </ui:Foldout>
+            <ui:Foldout name="map-foldout" text="マップ設定" class="sme-section" value="false">
+                <ui:VisualElement name="map-settings" />
+            </ui:Foldout>
+            <ui:Foldout name="stages-foldout" text="ステージ" class="sme-section">
+                <ui:ListView name="stage-list" class="sme-list" reorderable="true" reorder-mode="Animated" show-add-remove-footer="true" fixed-item-height="22" />
+                <ui:VisualElement name="stage-detail" class="sme-detail" />
+            </ui:Foldout>
+            <ui:Foldout name="terrain-foldout" text="地形レイヤー" class="sme-section">
+                <ui:ListView name="layer-list" class="sme-list" reorderable="true" reorder-mode="Animated" show-add-remove-footer="true" fixed-item-height="22" />
+                <ui:VisualElement class="sme-row">
+                    <ui:Button name="point-delete" text="選んだ点を削除" />
+                    <ui:Button name="layer-deselect" text="レイヤーの選択を外す" />
+                </ui:VisualElement>
+                <ui:VisualElement name="layer-detail" class="sme-detail" />
+            </ui:Foldout>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

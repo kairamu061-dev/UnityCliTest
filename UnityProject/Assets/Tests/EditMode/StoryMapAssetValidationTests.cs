@@ -5,16 +5,11 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Checks every StoryMapAsset in the project, so a new map made from data alone is checked too:
-/// stages on land and apart from each other, stories filled in, and a color for every speaker.
+/// Runs StoryMapValidator over every StoryMapAsset in the project, so a new map made from data alone is checked
+/// too, and checks that the validator itself catches each kind of mistake.
 /// </summary>
 public class StoryMapAssetValidationTests
 {
-    // The map area at the 1920×1080 reference resolution (the screen minus padding and header).
-    static readonly Vector2 MapSize = new Vector2(1856f, 920f);
-    // An icon is 92 px across and has its title under it.
-    const float MinIconDistance = 130f;
-
     static IEnumerable<StoryMapAsset> AllMaps() =>
         AssetDatabase.FindAssets("t:" + nameof(StoryMapAsset))
             .Select(AssetDatabase.GUIDToAssetPath)
@@ -26,47 +21,20 @@ public class StoryMapAssetValidationTests
     [Test]
     public void ProjectHasSeveralMaps() => Assert.That(AllMaps().Count(), Is.GreaterThanOrEqualTo(3));
 
-    [TestCaseSource(nameof(Maps))]
-    public void Stages_HaveTitlesAndStories(StoryMapAsset map)
+    [Test]
+    public void Catalog_ListsEveryMap()
     {
-        Assert.That(map.partLabel, Is.Not.Empty);
-        Assert.That(map.title, Is.Not.Empty);
-        Assert.That(map.stages.Count, Is.GreaterThanOrEqualTo(2), "a chain needs at least two stages");
-        foreach (var stage in map.stages)
-        {
-            Assert.That(stage.title, Is.Not.Empty);
-            Assert.That(stage.lines.Count, Is.GreaterThan(0), $"{stage.title}: no story");
-            Assert.That(stage.lines.All(l => !string.IsNullOrWhiteSpace(l.text)), $"{stage.title}: an empty line");
-        }
+        var catalog = AssetDatabase.FindAssets("t:" + nameof(StoryMapCatalog))
+            .Select(g => AssetDatabase.LoadAssetAtPath<StoryMapCatalog>(AssetDatabase.GUIDToAssetPath(g))).Single();
+        Assert.That(catalog.Maps, Is.All.Not.Null);
+        Assert.That(catalog.Maps, Is.EquivalentTo(AllMaps()), "every map asset is in the catalog, so the game shows it");
     }
 
     [TestCaseSource(nameof(Maps))]
-    public void Stages_AreOnLand_InsideTheMap_AndApart(StoryMapAsset map)
+    public void Map_HasNoIssues(StoryMapAsset map)
     {
-        var lands = map.terrain.Where(t => t.kind == StoryTerrainKind.Land).ToList();
-        Assert.That(lands, Is.Not.Empty, "the map has no land");
-        for (var i = 0; i < map.stages.Count; i++)
-        {
-            var p = map.stages[i].position;
-            Assert.That(p.x, Is.InRange(0.04f, 0.96f), $"{map.stages[i].title}: too close to the left or right edge");
-            Assert.That(p.y, Is.InRange(0.06f, 0.92f), $"{map.stages[i].title}: too close to the top or bottom edge");
-            Assert.That(lands.Any(l => Inside(l.points, p)), $"{map.stages[i].title} at {p} is not on land");
-            for (var j = 0; j < i; j++)
-            {
-                var distance = Vector2.Distance(Scale(p), Scale(map.stages[j].position));
-                Assert.That(distance, Is.GreaterThan(MinIconDistance),
-                    $"{map.stages[i].title} and {map.stages[j].title} overlap ({distance:0} px)");
-            }
-        }
-    }
-
-    [TestCaseSource(nameof(Maps))]
-    public void Speakers_AllHaveAColor(StoryMapAsset map)
-    {
-        var listed = new HashSet<string>(map.speakers.Select(s => s.name));
-        var used = map.stages.SelectMany(s => s.lines).Select(l => l.speaker).Where(s => !string.IsNullOrEmpty(s)).Distinct();
-        foreach (var speaker in used)
-            Assert.That(listed.Contains(speaker), $"{speaker} speaks but has no portrait color");
+        var issues = StoryMapValidator.Validate(map);
+        Assert.That(issues, Is.Empty, string.Join("\n", issues));
     }
 
     [TestCaseSource(nameof(Maps))]
@@ -77,19 +45,40 @@ public class StoryMapAssetValidationTests
         Assert.That(chapters[0].Lines.Count, Is.EqualTo(map.stages[0].lines.Count));
     }
 
-    static Vector2 Scale(Vector2 p) => Vector2.Scale(p, MapSize);
-
-    // Even-odd ray casting on the outline the shape is drawn from (the smoothed coast lies just inside it).
-    static bool Inside(IReadOnlyList<Vector2> polygon, Vector2 p)
+    [Test]
+    public void Validator_CatchesEachKindOfMistake()
     {
-        var inside = false;
-        for (int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++)
+        var map = ScriptableObject.CreateInstance<StoryMapAsset>();
+        map.partLabel = "第9部";
+        map.title = "テスト";
+        map.terrain.Add(new StoryTerrainLayer
         {
-            var a = polygon[i];
-            var b = polygon[j];
-            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)
-                inside = !inside;
-        }
-        return inside;
+            kind = StoryTerrainKind.Land,
+            points = new List<Vector2> { new Vector2(0.1f, 0.1f), new Vector2(0.6f, 0.1f), new Vector2(0.6f, 0.9f), new Vector2(0.1f, 0.9f) },
+        });
+        StoryStageEntry Stage(string title, float x, float y, string speaker = "") => new StoryStageEntry
+        {
+            title = title,
+            position = new Vector2(x, y),
+            lines = new List<StoryLineEntry> { new StoryLineEntry { speaker = speaker, text = "line" } },
+        };
+        map.stages.Add(Stage("A", 0.2f, 0.5f));
+        map.stages.Add(Stage("B", 0.4f, 0.5f));
+        Assert.That(StoryMapValidator.Validate(map), Is.Empty, "a valid start");
+
+        map.stages.Add(Stage("Sea", 0.8f, 0.5f));
+        Assert.That(Messages(map), Has.Some.Contains("陸の上にありません"));
+        map.stages[2].position = new Vector2(0.41f, 0.52f);
+        Assert.That(Messages(map), Has.Some.Contains("近すぎます"));
+        map.stages[2].position = new Vector2(0.3f, 0.2f);
+        map.stages[2].lines[0].speaker = "だれか";
+        Assert.That(Messages(map), Has.Some.Contains("色が決まっていません"));
+        map.speakers.Add(new StorySpeaker { name = "だれか" });
+        map.stages[2].lines.Clear();
+        Assert.That(Messages(map), Has.Some.Contains("物語の行がありません"));
+        Assert.That(StoryMapValidator.Validate(map).Single().StageIndex, Is.EqualTo(2));
+        Object.DestroyImmediate(map);
     }
+
+    static List<string> Messages(StoryMapAsset map) => StoryMapValidator.Validate(map).Select(i => i.Message).ToList();
 }
