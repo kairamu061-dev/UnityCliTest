@@ -1,0 +1,393 @@
+/* ---- Header ---- */
+.story-header__spacer {
+    flex-grow: 1;
+}
+
+.story-progress {
+    margin-right: var(--space-4);
+    font-size: var(--font-label);
+    -unity-font-style: bold;
+    color: var(--color-light);
+}
+
+.app-root .story-restart {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: var(--radius);
+}
+
+/* ---- Map ---- */
+.map-frame {
+    flex-grow: 1;
+    border-radius: 12px;
+    border-width: 2px;
+    border-color: var(--color-border);
+    overflow: hidden;
+    background-color: #15303d;
+}
+
+.story-map-background,
+.map-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.story-path {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.map-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-4);
+    -unity-text-align: middle-center;
+    color: rgba(238, 240, 244, 0.7);
+}
+
+.story-complete {
+    position: absolute;
+    left: 28%;
+    right: 28%;
+    top: 40%;
+    padding: 12px 0;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: rgba(244, 207, 106, 0.8);
+    background-color: rgba(10, 12, 18, 0.82);
+    -unity-text-align: middle-center;
+    font-size: 64px;
+    -unity-font-style: bold;
+    color: var(--color-light);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(60, 40, 0, 0.9);
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    opacity: 1;
+    scale: 1 1;
+    transition-property: opacity, scale;
+    transition-duration: 500ms;
+    transition-timing-function: ease-out-back;
+}
+
+.story-complete--hidden {
+    opacity: 0;
+    scale: 0.6 0.6;
+}
+
+/* ---- Stage icons ----
+   .story-node is a zero-size anchor at the stage's position; the parts are laid out around it. */
+.story-node {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+.story-node__body {
+    position: absolute;
+    left: -64px;
+    top: -64px;
+    width: 128px;
+    height: 128px;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    scale: 1 1;
+    transition-property: scale, opacity;
+    transition-duration: 450ms, 200ms;
+    transition-timing-function: ease-out-back, ease-out-cubic;
+}
+
+.story-node__pulse {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 108px;
+    height: 108px;
+    border-radius: 54px;
+    border-width: 4px;
+    border-color: rgba(250, 210, 107, 0.9);
+    opacity: 0;
+    scale: 1 1;
+    transition-property: scale, opacity;
+    transition-duration: 900ms;
+    transition-timing-function: ease-in-out-sine;
+}
+
+.story-node--current .story-node__pulse {
+    opacity: 0.8;
+}
+
+.story-node--current.story-node--pulse-out .story-node__pulse {
+    opacity: 0.08;
+    scale: 1.35 1.35;
+}
+
+.app-root .story-node__button {
+    width: 92px;
+    height: 92px;
+    margin: 0;
+    padding: 0;
+    border-radius: 46px;
+    border-width: 4px;
+    border-color: #f4cf6a;
+    background-color: #3a2f1a;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-root .story-node__button:hover {
+    background-color: #574522;
+    scale: 1.06 1.06;
+}
+
+.app-root .story-node__button:active {
+    scale: 0.94 0.94;
+}
+
+.story-node__number {
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: #ffe9a8;
+    margin: 0;
+    padding: 0;
+}
+
+.app-root .story-node--cleared .story-node__button {
+    border-color: #a9946a;
+    background-color: #2c3330;
+}
+
+.story-node--cleared .story-node__number {
+    color: #b9c2bd;
+}
+
+.story-node__clear,
+.story-node__next {
+    position: absolute;
+    bottom: 2px;
+    padding: 1px 8px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    border-radius: 4px;
+    display: none;
+}
+
+.story-node__clear {
+    color: #1a1400;
+    background-color: #f4cf6a;
+    rotate: -8deg;
+    opacity: 1;
+    scale: 1 1;
+    transition-property: scale, opacity;
+    transition-duration: 380ms;
+    transition-timing-function: ease-out-back;
+}
+
+.story-node__next {
+    color: #ffffff;
+    background-color: var(--color-fire);
+}
+
+.story-node--cleared .story-node__clear,
+.story-node--current .story-node__next {
+    display: flex;
+}
+
+/* The CLEAR stamp lands: it starts large and transparent. */
+.story-node--stamp .story-node__clear {
+    scale: 2.4 2.4;
+    opacity: 0;
+}
+
+.story-node__title {
+    position: absolute;
+    left: -120px;
+    top: 62px;
+    width: 240px;
+    -unity-text-align: middle-center;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--color-text);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 300ms;
+    transition-delay: 150ms;
+}
+
+/* A new icon pops up at the end of the road. */
+.story-node--hidden .story-node__body {
+    scale: 0.2 0.2;
+    opacity: 0;
+}
+
+.story-node--hidden .story-node__title {
+    opacity: 0;
+    translate: 0 12px;
+}
+
+/* ---- Story window ---- */
+.story-reader {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 220ms;
+}
+
+.story-reader--hidden {
+    opacity: 0;
+}
+
+.story-reader__backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(4, 6, 12, 0.62);
+}
+
+.story-reader__chapter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 150px;
+    -unity-text-align: middle-center;
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: #ffe9a8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.app-root .story-reader__skip {
+    position: absolute;
+    right: 64px;
+    top: 146px;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-body);
+    color: var(--color-text);
+    background-color: rgba(38, 42, 52, 0.9);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 20px;
+}
+
+.story-portrait {
+    position: absolute;
+    left: 220px;
+    bottom: 340px;
+    width: 220px;
+    height: 220px;
+    border-radius: 110px;
+    border-width: 4px;
+    border-color: rgba(255, 255, 255, 0.85);
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-scroll-thumb);
+}
+
+.story-portrait--rio { background-color: #3d7fd6; }
+.story-portrait--mina { background-color: #d65a8f; }
+.story-portrait--other { background-color: #6f6a5c; }
+
+.story-portrait__label {
+    font-size: 96px;
+    -unity-font-style: bold;
+    color: #ffffff;
+}
+
+.story-reader__window {
+    position: absolute;
+    left: 160px;
+    right: 160px;
+    bottom: 64px;
+    height: 260px;
+    padding: 48px 56px 32px 56px;
+    border-width: 2px;
+    border-color: rgba(244, 207, 106, 0.7);
+    border-radius: 16px;
+    background-color: rgba(14, 18, 28, 0.95);
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 260ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.story-reader--hidden .story-reader__window {
+    translate: 0 40px;
+}
+
+.story-reader__speaker {
+    position: absolute;
+    left: 40px;
+    top: -26px;
+    padding: var(--space-2) var(--space-6);
+    border-radius: 8px;
+    background-color: #f4cf6a;
+}
+
+.story-reader__speaker-label {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: #1a1400;
+}
+
+.story-reader__text {
+    font-size: 32px;
+    white-space: normal;
+    color: var(--color-text);
+}
+
+.story-reader__text--narration {
+    color: #c9d3e0;
+}
+
+.story-reader__next {
+    position: absolute;
+    right: 32px;
+    bottom: 20px;
+    font-size: 24px;
+    color: #f4cf6a;
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 400ms;
+}
+
+.story-reader__next--dim {
+    opacity: 0.2;
+}
+
+.story-reader__page {
+    position: absolute;
+    left: 56px;
+    bottom: 20px;
+    font-size: var(--font-caption);
+    color: var(--color-text-dim);
+}
+
+/* A tapped icon keeps the focus: keep its own border instead of the shared blue focus ring. */
+.app-root .story-node__button:focus {
+    border-color: #f4cf6a;
+}
+
+.app-root .story-node--cleared .story-node__button:focus {
+    border-color: #a9946a;
+}

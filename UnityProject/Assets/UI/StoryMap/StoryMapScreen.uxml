@@ -1,0 +1,39 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="StoryMap.uss" />
+    <ui:VisualElement name="screen" class="app-root story-screen">
+        <ui:VisualElement name="screen-header" class="screen-header">
+            <ui:Button name="back-button" text="戻る" class="back-button" />
+            <ui:Label text="ストーリー" class="screen-title" />
+            <ui:Label text="第1部　星見の塔へ" class="screen-subtitle" />
+            <ui:VisualElement class="story-header__spacer" />
+            <ui:Label name="story-progress" class="story-progress" />
+            <ui:Button name="story-restart" text="最初から" class="story-restart" />
+        </ui:VisualElement>
+        <ui:VisualElement name="map-frame" class="map-frame">
+            <StoryMapBackground name="map-background" />
+            <!-- Roads under the icons; both layers let taps through to the icons' buttons only. -->
+            <ui:VisualElement name="path-layer" class="map-layer" picking-mode="Ignore" />
+            <ui:VisualElement name="node-layer" class="map-layer" picking-mode="Ignore" />
+            <ui:Label name="map-hint" text="光っているアイコンをタップすると、物語が進みます" class="map-hint" picking-mode="Ignore" />
+            <ui:Label name="story-complete" text="全ステージクリア！" class="story-complete" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="story-reader" class="story-reader">
+            <ui:VisualElement class="story-reader__backdrop" />
+            <ui:Label name="reader-chapter" class="story-reader__chapter" />
+            <ui:Button name="reader-skip" text="スキップ ▶▶" class="story-reader__skip" />
+            <ui:VisualElement name="reader-portrait" class="story-portrait" picking-mode="Ignore">
+                <ui:Label name="reader-portrait-label" class="story-portrait__label" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="story-reader__window" picking-mode="Ignore">
+                <ui:VisualElement name="reader-speaker-plate" class="story-reader__speaker" picking-mode="Ignore">
+                    <ui:Label name="reader-speaker" class="story-reader__speaker-label" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="reader-text" class="story-reader__text" picking-mode="Ignore" />
+                <ui:Label name="reader-next" text="▼" class="story-reader__next" picking-mode="Ignore" />
+                <ui:Label name="reader-page" class="story-reader__page" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
