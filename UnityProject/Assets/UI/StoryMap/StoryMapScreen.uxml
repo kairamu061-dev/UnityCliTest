@@ -6,7 +6,8 @@
         <ui:VisualElement name="screen-header" class="screen-header">
             <ui:Button name="back-button" text="戻る" class="back-button" />
             <ui:Label text="ストーリー" class="screen-title" />
-            <ui:Label text="第1部　星見の塔へ" class="screen-subtitle" />
+            <ui:Label name="story-title" class="screen-subtitle" />
+            <ui:VisualElement name="part-tabs" class="part-tabs" />
             <ui:VisualElement class="story-header__spacer" />
             <ui:Label name="story-progress" class="story-progress" />
             <ui:Button name="story-restart" text="最初から" class="story-restart" />

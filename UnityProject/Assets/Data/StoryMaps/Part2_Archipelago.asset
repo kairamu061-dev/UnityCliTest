@@ -1,0 +1,200 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2c9ec37bf01a94e9be2cc3a4dcd279, type: 3}
+  m_Name: Part2_Archipelago
+  m_EditorClassIdentifier: Game::StoryMapAsset
+  partLabel: "\u7B2C2\u90E8"
+  title: "\u7FA4\u5CF6\u3092\u3081\u3050\u308B\u822A\u6D77"
+  seaColor: {r: 0.07058824, g: 0.23137255, b: 0.32156864, a: 1}
+  terrain:
+  - kind: 3
+    color: {r: 0.105882354, g: 0.2901961, b: 0.3882353, a: 1}
+    size: 0.012
+    points:
+    - {x: 0.3, y: 0.8}
+    - {x: 0.33, y: 0.84}
+    - {x: 0.62, y: 0.86}
+    - {x: 0.66, y: 0.4}
+    - {x: 0.45, y: 0.18}
+    - {x: 0.92, y: 0.2}
+    - {x: 0.05, y: 0.4}
+  - kind: 0
+    color: {r: 0.24705882, g: 0.35686275, b: 0.22745098, a: 1}
+    size: 1
+    points:
+    - {x: 0.04, y: 0.62}
+    - {x: 0.1, y: 0.52}
+    - {x: 0.2, y: 0.55}
+    - {x: 0.25, y: 0.68}
+    - {x: 0.18, y: 0.84}
+    - {x: 0.07, y: 0.81}
+  - kind: 0
+    color: {r: 0.24705882, g: 0.35686275, b: 0.22745098, a: 1}
+    size: 1
+    points:
+    - {x: 0.13, y: 0.17}
+    - {x: 0.24, y: 0.09}
+    - {x: 0.34, y: 0.16}
+    - {x: 0.33, y: 0.32}
+    - {x: 0.21, y: 0.37}
+    - {x: 0.12, y: 0.29}
+  - kind: 0
+    color: {r: 0.24705882, g: 0.35686275, b: 0.22745098, a: 1}
+    size: 1
+    points:
+    - {x: 0.33, y: 0.42}
+    - {x: 0.46, y: 0.34}
+    - {x: 0.59, y: 0.43}
+    - {x: 0.61, y: 0.63}
+    - {x: 0.53, y: 0.78}
+    - {x: 0.38, y: 0.72}
+    - {x: 0.31, y: 0.56}
+  - kind: 0
+    color: {r: 0.24705882, g: 0.35686275, b: 0.22745098, a: 1}
+    size: 1
+    points:
+    - {x: 0.62, y: 0.12}
+    - {x: 0.74, y: 0.07}
+    - {x: 0.83, y: 0.15}
+    - {x: 0.79, y: 0.31}
+    - {x: 0.65, y: 0.31}
+  - kind: 0
+    color: {r: 0.24705882, g: 0.35686275, b: 0.22745098, a: 1}
+    size: 1
+    points:
+    - {x: 0.73, y: 0.5}
+    - {x: 0.86, y: 0.43}
+    - {x: 0.97, y: 0.55}
+    - {x: 0.96, y: 0.82}
+    - {x: 0.84, y: 0.9}
+    - {x: 0.73, y: 0.75}
+  - kind: 1
+    color: {r: 0.72156864, g: 0.6392157, b: 0.43137255, a: 1}
+    size: 1
+    points:
+    - {x: 0.4, y: 0.66}
+    - {x: 0.47, y: 0.7}
+    - {x: 0.53, y: 0.74}
+    - {x: 0.44, y: 0.75}
+  - kind: 1
+    color: {r: 0.72156864, g: 0.6392157, b: 0.43137255, a: 1}
+    size: 1
+    points:
+    - {x: 0.08, y: 0.76}
+    - {x: 0.15, y: 0.79}
+    - {x: 0.12, y: 0.83}
+    - {x: 0.06, y: 0.8}
+  - kind: 3
+    color: {r: 0.14509805, g: 0.2509804, b: 0.16470589, a: 1}
+    size: 0.03
+    points:
+    - {x: 0.44, y: 0.44}
+    - {x: 0.49, y: 0.42}
+    - {x: 0.56, y: 0.5}
+    - {x: 0.36, y: 0.58}
+    - {x: 0.58, y: 0.56}
+    - {x: 0.27, y: 0.2}
+    - {x: 0.3, y: 0.27}
+  - kind: 4
+    color: {r: 0.3019608, g: 0.25490198, b: 0.22745098, a: 1}
+    size: 0.085
+    points:
+    - {x: 0.89, y: 0.58}
+  speakers:
+  - name: "\u30EA\u30AA"
+    color: {r: 0.23921569, g: 0.49803922, b: 0.8392157, a: 1}
+  - name: "\u30DF\u30CA"
+    color: {r: 0.8392157, g: 0.3529412, b: 0.56078434, a: 1}
+  - name: "\u8239\u9577"
+    color: {r: 0.7882353, g: 0.52156866, b: 0.22745098, a: 1}
+  - name: "\u706F\u53F0\u5B88"
+    color: {r: 0.47843137, g: 0.56078434, b: 0.6117647, a: 1}
+  stages:
+  - title: "\u6E2F\u753A"
+    position: {x: 0.13, y: 0.66}
+    routeBend: 0
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u5854\u306E\u6249\u306E\u5411\u3053\u3046\u306B\u306F\u3001\u307E\u3060\u77E5\u3089\u306A\u3044\u6D77\u304C\u5E83\u304C\u3063\u3066\u3044\u305F\u3002"
+    - speaker: "\u8239\u9577"
+      text: "\u304A\u307E\u3048\u305F\u3061\u304C\u661F\u898B\u306E\u5854\u306E\u65C5\u4EBA\u304B\u3002\u4E57\u308A\u306A\u3001\u5CF6\u3005\u3092\u6848\u5185\u3057\u3066\u3084\u308B\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u6D77\u306E\u5730\u56F3\u3001\u306F\u3058\u3081\u3066\u898B\u305F\u2026\u2026\u5CF6\u304C\u3044\u3063\u3071\u3044\uFF01"
+  - title: "\u706F\u53F0\u306E\u5CAC"
+    position: {x: 0.22, y: 0.24}
+    routeBend: -0.2
+    routeStyle: 1
+    lines:
+    - speaker: 
+      text: "\u5CAC\u306E\u706F\u53F0\u306F\u3001\u663C\u3067\u3082\u304B\u3059\u304B\u306B\u5149\u3063\u3066\u3044\u305F\u3002"
+    - speaker: "\u706F\u53F0\u5B88"
+      text: "\u3053\u306E\u706F\u308A\u306F\u3001\u8FF7\u3063\u305F\u8239\u306E\u305F\u3081\u306E\u3082\u306E\u3055\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u6B21\u306E\u5CF6\u3078\u306E\u9053\u3057\u308B\u3079\u306B\u3082\u306A\u308A\u305D\u3046\u3060\u3002"
+  - title: "\u73CA\u745A\u306E\u6D5C"
+    position: {x: 0.41, y: 0.47}
+    routeBend: 0.18
+    routeStyle: 1
+    lines:
+    - speaker: 
+      text: "\u767D\u3044\u6D5C\u8FBA\u306B\u3001\u8272\u3068\u308A\u3069\u308A\u306E\u73CA\u745A\u304C\u6253\u3061\u5BC4\u305B\u3089\u308C\u3066\u3044\u305F\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u3053\u306E\u73CA\u745A\u3001\u5730\u56F3\u3068\u540C\u3058\u6A21\u69D8\u304C\u523B\u307E\u308C\u3066\u308B\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u5CF6\u306E\u5965\u3078\u7D9A\u304F\u9053\u304C\u3042\u308B\u306A\u3002"
+  - title: "\u6930\u5B50\u306E\u68EE"
+    position: {x: 0.52, y: 0.63}
+    routeBend: -0.3
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u6930\u5B50\u306E\u8449\u304C\u63FA\u308C\u308B\u305F\u3073\u306B\u3001\u6728\u6F0F\u308C\u65E5\u304C\u5730\u9762\u3067\u8E0A\u3063\u305F\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u68EE\u306E\u771F\u3093\u4E2D\u306B\u3001\u53E4\u3044\u7960\u304C\u3042\u308B\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u7960\u306E\u5370\u306F\u5317\u6771\u306E\u5CF6\u3092\u6307\u3057\u3066\u308B\u3002"
+  - title: "\u98A8\u306E\u898B\u5F35\u308A\u53F0"
+    position: {x: 0.72, y: 0.19}
+    routeBend: 0.22
+    routeStyle: 1
+    lines:
+    - speaker: 
+      text: "\u5F37\u3044\u98A8\u306E\u4E2D\u3001\u898B\u5F35\u308A\u53F0\u306E\u4E0A\u304B\u3089\u6D77\u3092\u898B\u6E21\u3057\u305F\u3002"
+    - speaker: "\u8239\u9577"
+      text: "\u898B\u308D\u3001\u6771\u306E\u5CF6\u306B\u7159\u304C\u4E0A\u304C\u3063\u3066\u308B\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u706B\u5C71\u2026\u2026\uFF1F\u3000\u305D\u308C\u3068\u3082\u3001\u3060\u308C\u304B\u306E\u5408\u56F3\uFF1F"
+  - title: "\u6C88\u6CA1\u8239\u306E\u5165\u6C5F"
+    position: {x: 0.81, y: 0.55}
+    routeBend: -0.18
+    routeStyle: 1
+    lines:
+    - speaker: 
+      text: "\u5165\u6C5F\u306E\u6D45\u702C\u306B\u3001\u53E4\u3044\u5E06\u8239\u304C\u6A2A\u305F\u308F\u3063\u3066\u3044\u305F\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u8239\u5009\u306B\u65E5\u8A8C\u304C\u6B8B\u3063\u3066\u308B\u3002\u300C\u7ADC\u306E\u7720\u308B\u5CF6\u300D\u2026\u2026\u3002"
+    - speaker: "\u8239\u9577"
+      text: "\u6614\u8A71\u3060\u3068\u601D\u3063\u3066\u3044\u305F\u304C\u306A\u3002"
+  - title: "\u7ADC\u306E\u7720\u308B\u5CF6"
+    position: {x: 0.86, y: 0.78}
+    routeBend: 0.25
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u706B\u5C71\u306E\u3075\u3082\u3068\u3067\u3001\u5CA9\u306E\u3088\u3046\u306A\u7ADC\u304C\u9759\u304B\u306B\u7720\u3063\u3066\u3044\u305F\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u8D77\u3053\u3055\u306A\u3044\u3088\u3046\u306B\u3001\u305D\u3063\u3068\u2026\u2026\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u7ADC\u306E\u3046\u308D\u3053\u304C\u3001\u661F\u306E\u5149\u3067\u9053\u3092\u7167\u3089\u3057\u3066\u308B\u3002\u6B21\u306F\u5C71\u3060\u3002"
+    - speaker: 
+      text: "\u822A\u6D77\u306F\u3001\u3053\u3053\u3067\u3072\u3068\u533A\u5207\u308A\u3002"

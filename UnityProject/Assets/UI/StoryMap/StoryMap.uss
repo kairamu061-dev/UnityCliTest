@@ -59,16 +59,17 @@
 
 .story-complete {
     position: absolute;
-    left: 28%;
-    right: 28%;
-    top: 40%;
-    padding: 12px 0;
+    /* At the bottom edge, where the hint was: the middle of a map is where the stages are. */
+    left: 30%;
+    right: 30%;
+    bottom: 12px;
+    padding: 6px 0;
     border-radius: 16px;
     border-width: 2px;
     border-color: rgba(244, 207, 106, 0.8);
     background-color: rgba(10, 12, 18, 0.82);
     -unity-text-align: middle-center;
-    font-size: 64px;
+    font-size: 44px;
     -unity-font-style: bold;
     color: var(--color-light);
     -unity-text-outline-width: 1px;
@@ -212,18 +213,22 @@
 }
 
 .story-node__title {
+    /* Centred under the icon on its own width, on a dark pill so it reads on any terrain. */
     position: absolute;
-    left: -120px;
-    top: 62px;
-    width: 240px;
+    left: 0;
+    top: 64px;
+    translate: -50% 0;
+    padding: 2px 10px;
+    border-radius: 6px;
+    background-color: rgba(10, 12, 18, 0.72);
+    white-space: nowrap;
     -unity-text-align: middle-center;
     font-size: 20px;
     -unity-font-style: bold;
     color: var(--color-text);
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
     opacity: 1;
-    translate: 0 0;
-    transition-property: opacity, translate;
+    transition-property: opacity;
     transition-duration: 300ms;
     transition-delay: 150ms;
 }
@@ -236,7 +241,6 @@
 
 .story-node--hidden .story-node__title {
     opacity: 0;
-    translate: 0 12px;
 }
 
 /* ---- Story window ---- */
@@ -303,10 +307,6 @@
     justify-content: center;
     background-color: var(--color-scroll-thumb);
 }
-
-.story-portrait--rio { background-color: #3d7fd6; }
-.story-portrait--mina { background-color: #d65a8f; }
-.story-portrait--other { background-color: #6f6a5c; }
 
 .story-portrait__label {
     font-size: 96px;
@@ -390,4 +390,31 @@
 
 .app-root .story-node--cleared .story-node__button:focus {
     border-color: #a9946a;
+}
+
+/* ---- Part buttons: one per map asset ---- */
+.part-tabs {
+    flex-direction: row;
+    margin-left: var(--space-5);
+}
+
+.app-root .part-button {
+    margin: 0 var(--space-2) 0 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-body);
+    color: var(--color-text-dim);
+    background-color: var(--color-panel-raised);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 18px;
+}
+
+.app-root .part-button.is-selected {
+    color: #1a1400;
+    background-color: #f4cf6a;
+    border-color: #f4cf6a;
+}
+
+.app-root .part-button--complete {
+    border-color: #f4cf6a;
 }

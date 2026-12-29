@@ -2,7 +2,13 @@ using NUnit.Framework;
 
 public class StoryProgressTests
 {
-    static StoryProgress Create() => new StoryProgress(StorySample.Create());
+    static StoryProgress Create()
+    {
+        var chapters = new StoryChapter[5];
+        for (var i = 0; i < chapters.Length; i++)
+            chapters[i] = new StoryChapter("stage " + (i + 1), new UnityEngine.Vector2(i / 5f, 0.5f), new StoryLine("", "line"));
+        return new StoryProgress(chapters);
+    }
 
     [Test]
     public void Start_OnlyTheFirstStageIsPlayable()

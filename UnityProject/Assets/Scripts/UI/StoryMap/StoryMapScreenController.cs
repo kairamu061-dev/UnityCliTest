@@ -5,9 +5,10 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// The story map: stage icons on a 2D map. Tapping the glowing icon plays its story; when the story ends the
-/// stage is cleared, a road grows from it to the next stage, and the next icon pops up at the road's end.
-/// The progress is settled first (StoryProgress); the road and the pop are presentation only, and the view
-/// can always be rebuilt from the progress (on reload or 最初から).
+/// stage is cleared, a route grows from it to the next stage, and the next icon pops up at the route's end.
+/// Every map is a <see cref="StoryMapAsset"/>; the part buttons in the header switch between them.
+/// The progress is settled first (StoryProgress, one per map); the route and the pop are presentation only,
+/// and the view can always be rebuilt from the progress (on reload, 最初から or a map switch).
 /// </summary>
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class StoryMapScreenController : MonoBehaviour
@@ -18,33 +19,63 @@ public sealed class StoryMapScreenController : MonoBehaviour
 
     const string HiddenClass = "story-node--hidden";
 
+    [SerializeField] List<StoryMapAsset> maps = new List<StoryMapAsset>();
+
     PanelRenderer m_PanelRenderer;
     int m_UIVersion = -1;
+    readonly List<StoryProgress> m_Progress = new List<StoryProgress>();
     readonly List<VisualElement> m_Nodes = new List<VisualElement>();
     readonly List<Button> m_NodeButtons = new List<Button>();
     readonly List<StoryPathLine> m_Lines = new List<StoryPathLine>();
+    readonly List<Button> m_PartButtons = new List<Button>();
     readonly List<IVisualElementScheduledItem> m_Motions = new List<IVisualElementScheduledItem>();
     readonly List<(Button button, Action action)> m_Wired = new List<(Button, Action)>();
     Label m_ProgressLabel;
+    Label m_Title;
     VisualElement m_Complete;
     VisualElement m_Hint;
-    // The stage whose icon waits for its road to finish growing; -1 when nothing is waiting.
+    StoryMapBackground m_Background;
+    VisualElement m_PathLayer;
+    VisualElement m_NodeLayer;
+    // The stage whose icon waits for its route to finish growing; -1 when nothing is waiting.
     int m_RevealIndex = -1;
     // The breathing glow on the current icon runs for the screen's lifetime, apart from the motions 最初から cancels.
     IVisualElementScheduledItem m_Pulse;
 
-    public StoryProgress Progress { get; } = new StoryProgress(StorySample.Create());
+    public IReadOnlyList<StoryMapAsset> Maps => maps;
+    public int MapIndex { get; private set; }
+    public StoryMapAsset Map => maps.Count > 0 ? maps[MapIndex] : null;
+    public StoryProgress Progress => ProgressOf(MapIndex);
     public StoryReader Reader { get; private set; }
     public VisualElement Root { get; private set; }
-    /// <summary>True while a road grows or an icon pops up: taps on the map wait until it ends.</summary>
+    /// <summary>True while a route grows or an icon pops up: taps on the map wait until it ends.</summary>
     public bool IsBusy { get; private set; }
 
     public VisualElement Node(int index) => m_Nodes[index];
     public Button NodeButton(int index) => m_NodeButtons[index];
     public StoryPathLine Line(int index) => m_Lines[index];
+    public int NodeCount => m_Nodes.Count;
+
+    /// <summary>Each map keeps its own progress for as long as the screen lives (memory only).</summary>
+    public StoryProgress ProgressOf(int mapIndex)
+    {
+        while (m_Progress.Count < maps.Count)
+            m_Progress.Add(new StoryProgress(maps[m_Progress.Count].CreateChapters()));
+        return m_Progress[mapIndex];
+    }
+
+    /// <summary>For tests and tools: the maps to show, before the UI is built.</summary>
+    public void SetMaps(IEnumerable<StoryMapAsset> list)
+    {
+        maps = new List<StoryMapAsset>(list);
+        m_Progress.Clear();
+        MapIndex = 0;
+    }
 
     void Awake()
     {
+        // An empty entry in the list (a deleted asset, say) is skipped rather than breaking the screen.
+        maps.RemoveAll(m => m == null);
         m_PanelRenderer = GetComponent<PanelRenderer>();
         m_PanelRenderer.RegisterUIReloadCallback(OnUIReload);
     }
@@ -58,23 +89,27 @@ public sealed class StoryMapScreenController : MonoBehaviour
 
     void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
     {
-        if (version == m_UIVersion)
+        if (version == m_UIVersion || maps.Count == 0)
             return;
         m_UIVersion = version;
         Detach();
         Root = root;
         m_ProgressLabel = root.Q<Label>("story-progress");
+        m_Title = root.Q<Label>("story-title");
         m_Complete = root.Q("story-complete");
         m_Hint = root.Q("map-hint");
-        Reader = new StoryReader(root, Track);
+        m_Background = root.Q<StoryMapBackground>("map-background");
+        m_PathLayer = root.Q("path-layer");
+        m_NodeLayer = root.Q("node-layer");
+        Reader = new StoryReader(root, Track) { SpeakerColor = speaker => Map.SpeakerColor(speaker) };
         Wire("story-restart", ResetProgress);
-        BuildMap(root.Q("path-layer"), root.Q("node-layer"));
+        BuildPartButtons(root.Q("part-tabs"));
         m_Pulse = root.schedule.Execute(() =>
         {
             foreach (var node in m_Nodes)
                 node.ToggleInClassList("story-node--pulse-out");
         }).Every(PulseMs);
-        RefreshView();
+        ShowMap(MapIndex);
     }
 
     void Detach()
@@ -89,9 +124,20 @@ public sealed class StoryMapScreenController : MonoBehaviour
         m_Nodes.Clear();
         m_NodeButtons.Clear();
         m_Lines.Clear();
+        m_PartButtons.Clear();
     }
 
-    /// <summary>Back to the first stage, with nothing cleared.</summary>
+    /// <summary>Shows another map. Its progress is kept; a route growing on the old map is skipped.</summary>
+    public void SelectMap(int index)
+    {
+        if (index < 0 || index >= maps.Count || Root == null)
+            return;
+        CancelMotions();
+        Reader.Cancel();
+        ShowMap(index);
+    }
+
+    /// <summary>Back to the first stage of the current map, with nothing cleared.</summary>
     public void ResetProgress()
     {
         CancelMotions();
@@ -100,7 +146,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
         RefreshView();
     }
 
-    /// <summary>What a tap on a stage icon does. Ignored while a road grows, and for locked stages.</summary>
+    /// <summary>What a tap on a stage icon does. Ignored while a route grows, and for locked stages.</summary>
     public bool OpenStage(int index)
     {
         if (IsBusy || Reader == null || Reader.IsOpen || Progress.StateOf(index) == StoryStageState.Locked)
@@ -109,33 +155,60 @@ public sealed class StoryMapScreenController : MonoBehaviour
         return true;
     }
 
-    void BuildMap(VisualElement pathLayer, VisualElement nodeLayer)
+    void BuildPartButtons(VisualElement container)
     {
-        pathLayer.Clear();
-        nodeLayer.Clear();
-        var chapters = Progress.Chapters;
-        for (var i = 0; i + 1 < chapters.Count; i++)
+        container.Clear();
+        for (var i = 0; i < maps.Count; i++)
         {
+            var index = i;
+            var button = new Button { name = "part-" + i };
+            button.AddToClassList("part-button");
+            container.Add(button);
+            m_PartButtons.Add(button);
+            Wire(button, () => SelectMap(index));
+        }
+    }
+
+    void ShowMap(int index)
+    {
+        MapIndex = index;
+        m_Background.Map = Map;
+        m_Title.text = Map.title;
+        BuildMap();
+        RefreshView();
+    }
+
+    void BuildMap()
+    {
+        m_PathLayer.Clear();
+        m_NodeLayer.Clear();
+        m_Nodes.Clear();
+        m_NodeButtons.Clear();
+        m_Lines.Clear();
+        var stages = Map.stages;
+        for (var i = 1; i < stages.Count; i++)
+        {
+            // The route into stage i, drawn the way that stage asks for.
             var line = new StoryPathLine
             {
-                name = "path-" + i,
-                From = chapters[i].MapPosition,
-                To = chapters[i + 1].MapPosition,
-                // Alternate the side the road bows to, so the route winds across the map.
-                Bend = i % 2 == 0 ? 0.16f : -0.16f,
+                name = "path-" + (i - 1),
+                From = stages[i - 1].position,
+                To = stages[i].position,
+                Bend = stages[i].routeBend,
+                Dashed = stages[i].routeStyle == StoryRouteStyle.SeaRoute,
             };
-            pathLayer.Add(line);
+            m_PathLayer.Add(line);
             m_Lines.Add(line);
         }
-        for (var i = 0; i < chapters.Count; i++)
+        for (var i = 0; i < stages.Count; i++)
         {
             var index = i;
             // A zero-size anchor at the stage's map position; the parts are laid out around it, so the pop
             // can scale them without fighting a centring translate.
             var node = new VisualElement { name = "stage-" + i, pickingMode = PickingMode.Ignore };
             node.AddToClassList("story-node");
-            node.style.left = Length.Percent(chapters[i].MapPosition.x * 100f);
-            node.style.top = Length.Percent(chapters[i].MapPosition.y * 100f);
+            node.style.left = Length.Percent(stages[i].position.x * 100f);
+            node.style.top = Length.Percent(stages[i].position.y * 100f);
 
             var body = new VisualElement { pickingMode = PickingMode.Ignore };
             body.AddToClassList("story-node__body");
@@ -156,11 +229,11 @@ public sealed class StoryMapScreenController : MonoBehaviour
             body.Add(clear);
             body.Add(next);
 
-            var title = new Label(chapters[i].Title) { pickingMode = PickingMode.Ignore };
+            var title = new Label(stages[i].title) { pickingMode = PickingMode.Ignore };
             title.AddToClassList("story-node__title");
             node.Add(body);
             node.Add(title);
-            nodeLayer.Add(node);
+            m_NodeLayer.Add(node);
             m_Nodes.Add(node);
             m_NodeButtons.Add(button);
         }
@@ -195,7 +268,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
         {
             elapsed += timer.deltaTime;
             var t = Mathf.Clamp01(elapsed / (float)LineGrowMs);
-            // Ease in and out: the road starts gently, speeds up, and settles on the next stage.
+            // Ease in and out: the route starts gently, speeds up, and settles on the next stage.
             line.Progress = t * t * (3f - 2f * t);
             if (t < 1f)
                 return;
@@ -230,9 +303,16 @@ public sealed class StoryMapScreenController : MonoBehaviour
         }
         for (var i = 0; i < m_Lines.Count; i++)
         {
-            // A road is complete once the stage at its end is on the map.
+            // A route is complete once the stage at its end is on the map.
             var endShown = Progress.StateOf(i + 1) != StoryStageState.Locked && i + 1 != m_RevealIndex;
             m_Lines[i].Progress = endShown ? 1f : 0f;
+        }
+        for (var i = 0; i < m_PartButtons.Count; i++)
+        {
+            var progress = ProgressOf(i);
+            m_PartButtons[i].text = $"{maps[i].partLabel}　{progress.ClearedCount}/{progress.Count}";
+            m_PartButtons[i].EnableInClassList("is-selected", i == MapIndex);
+            m_PartButtons[i].EnableInClassList("part-button--complete", progress.IsComplete);
         }
         m_ProgressLabel.text = $"クリア {Progress.ClearedCount} / {Progress.Count}";
         m_Complete.style.display = Progress.IsComplete ? DisplayStyle.Flex : DisplayStyle.None;
@@ -242,8 +322,12 @@ public sealed class StoryMapScreenController : MonoBehaviour
     void Wire(string buttonName, Action action)
     {
         var button = Root.Q<Button>(buttonName);
-        if (button == null)
-            return;
+        if (button != null)
+            Wire(button, action);
+    }
+
+    void Wire(Button button, Action action)
+    {
         button.clicked += action;
         m_Wired.Add((button, action));
     }

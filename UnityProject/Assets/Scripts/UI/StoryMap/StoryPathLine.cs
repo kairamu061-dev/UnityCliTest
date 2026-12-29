@@ -28,6 +28,10 @@ public partial class StoryPathLine : VisualElement
     public Vector2 To { get; set; }
     /// <summary>How far the curve bows out to the side, as a share of its length (the sign picks the side).</summary>
     public float Bend { get; set; } = 0.18f;
+    /// <summary>A dashed line (a sea route) instead of a solid road.</summary>
+    public bool Dashed { get; set; }
+    public const float DashLength = 18f;
+    public const float DashGap = 14f;
 
     [UxmlAttribute] public Color LineColor { get; set; } = new Color(0.98f, 0.82f, 0.42f);
     [UxmlAttribute] public float LineWidth { get; set; } = 6f;
@@ -85,17 +89,31 @@ public partial class StoryPathLine : VisualElement
         painter.strokeColor = color;
         painter.lineWidth = width;
         painter.BeginPath();
-        painter.MoveTo(m_Points[0]);
-        for (var i = 1; i < m_Points.Count; i++)
+        if (!Dashed)
         {
-            if (m_Lengths[i] >= length)
-            {
-                painter.LineTo(PointAt(length));
-                break;
-            }
-            painter.LineTo(m_Points[i]);
+            AddRange(painter, 0f, length);
+        }
+        else
+        {
+            for (var start = 0f; start < length; start += DashLength + DashGap)
+                AddRange(painter, start, Mathf.Min(start + DashLength, length));
         }
         painter.Stroke();
+    }
+
+    // Adds the part of the curve between two lengths along it as one sub-path.
+    void AddRange(Painter2D painter, float from, float to)
+    {
+        painter.MoveTo(PointAt(from));
+        for (var i = 1; i < m_Points.Count; i++)
+        {
+            if (m_Lengths[i] <= from)
+                continue;
+            if (m_Lengths[i] >= to)
+                break;
+            painter.LineTo(m_Points[i]);
+        }
+        painter.LineTo(PointAt(to));
     }
 
     void BuildCurve(Rect rect)

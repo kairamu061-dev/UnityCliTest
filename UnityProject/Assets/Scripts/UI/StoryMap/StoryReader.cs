@@ -59,6 +59,9 @@ public sealed class StoryReader
     public string ShownText => m_Text.text;
     public StoryLine CurrentLine => m_ChapterData != null && LineIndex >= 0 ? m_ChapterData.Lines[LineIndex] : null;
 
+    /// <summary>The portrait color for a speaker (the map asset lists them).</summary>
+    public Func<string, Color> SpeakerColor { get; set; }
+
     public void Open(int chapterIndex, StoryChapter chapter, Action onFinished)
     {
         m_ChapterData = chapter;
@@ -111,8 +114,8 @@ public sealed class StoryReader
         m_Speaker.text = line.Speaker;
         m_Portrait.style.display = narration ? DisplayStyle.None : DisplayStyle.Flex;
         m_PortraitLabel.text = narration ? "" : line.Speaker.Substring(0, 1);
-        foreach (var speaker in new[] { "rio", "mina", "other" })
-            m_Portrait.EnableInClassList("story-portrait--" + speaker, SpeakerKey(line.Speaker) == speaker);
+        if (!narration)
+            m_Portrait.style.backgroundColor = SpeakerColor?.Invoke(line.Speaker) ?? Color.gray;
         m_Text.EnableInClassList("story-reader__text--narration", narration);
         m_Page.text = $"{index + 1} / {m_ChapterData.Lines.Count}";
         m_Next.style.visibility = Visibility.Hidden;
@@ -151,11 +154,4 @@ public sealed class StoryReader
         m_Blink?.Pause();
         m_Blink = null;
     }
-
-    static string SpeakerKey(string speaker) => speaker switch
-    {
-        "リオ" => "rio",
-        "ミナ" => "mina",
-        _ => "other",
-    };
 }

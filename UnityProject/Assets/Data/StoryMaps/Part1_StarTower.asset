@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2c9ec37bf01a94e9be2cc3a4dcd279, type: 3}
+  m_Name: Part1_StarTower
+  m_EditorClassIdentifier: Game::StoryMapAsset
+  partLabel: "\u7B2C1\u90E8"
+  title: "\u661F\u898B\u306E\u5854\u3078"
+  seaColor: {r: 0.08235294, g: 0.1882353, b: 0.23921569, a: 1}
+  terrain:
+  - kind: 0
+    color: {r: 0.2, g: 0.2901961, b: 0.21960784, a: 1}
+    size: 1
+    points:
+    - {x: 0.03, y: 0.55}
+    - {x: 0.06, y: 0.3}
+    - {x: 0.18, y: 0.14}
+    - {x: 0.34, y: 0.12}
+    - {x: 0.46, y: 0.18}
+    - {x: 0.6, y: 0.1}
+    - {x: 0.78, y: 0.12}
+    - {x: 0.93, y: 0.22}
+    - {x: 0.97, y: 0.45}
+    - {x: 0.95, y: 0.74}
+    - {x: 0.84, y: 0.88}
+    - {x: 0.66, y: 0.84}
+    - {x: 0.52, y: 0.92}
+    - {x: 0.36, y: 0.86}
+    - {x: 0.2, y: 0.92}
+    - {x: 0.07, y: 0.82}
+  - kind: 1
+    color: {r: 0.47058824, g: 0.4, b: 0.25882354, a: 1}
+    size: 1
+    points:
+    - {x: 0.6, y: 0.2}
+    - {x: 0.72, y: 0.16}
+    - {x: 0.82, y: 0.24}
+    - {x: 0.8, y: 0.4}
+    - {x: 0.68, y: 0.44}
+    - {x: 0.59, y: 0.36}
+  - kind: 3
+    color: {r: 0.12941177, g: 0.21960784, b: 0.14901961, a: 1}
+    size: 0.045
+    points:
+    - {x: 0.22, y: 0.24}
+    - {x: 0.27, y: 0.2}
+    - {x: 0.33, y: 0.23}
+    - {x: 0.37, y: 0.3}
+    - {x: 0.24, y: 0.44}
+    - {x: 0.35, y: 0.42}
+    - {x: 0.2, y: 0.34}
+    - {x: 0.39, y: 0.37}
+  - kind: 2
+    color: {r: 0.34901962, g: 0.61960787, b: 0.8, a: 1}
+    size: 7
+    points:
+    - {x: 0.47, y: 0.18}
+    - {x: 0.44, y: 0.34}
+    - {x: 0.5, y: 0.48}
+    - {x: 0.47, y: 0.6}
+    - {x: 0.53, y: 0.74}
+    - {x: 0.52, y: 0.92}
+  - kind: 4
+    color: {r: 0.36078432, g: 0.38039216, b: 0.41960785, a: 1}
+    size: 0.07
+    points:
+    - {x: 0.86, y: 0.36}
+    - {x: 0.91, y: 0.4}
+    - {x: 0.82, y: 0.42}
+    - {x: 0.88, y: 0.7}
+  speakers:
+  - name: "\u30EA\u30AA"
+    color: {r: 0.23921569, g: 0.49803922, b: 0.8392157, a: 1}
+  - name: "\u30DF\u30CA"
+    color: {r: 0.8392157, g: 0.3529412, b: 0.56078434, a: 1}
+  - name: "\u6A4B\u5B88"
+    color: {r: 0.43529412, g: 0.41568628, b: 0.36078432, a: 1}
+  stages:
+  - title: "\u65C5\u7ACB\u3061\u306E\u671D"
+    position: {x: 0.11, y: 0.7}
+    routeBend: 0
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u4E18\u306E\u3075\u3082\u3068\u306E\u5C0F\u3055\u306A\u6751\u306B\u3001\u671D\u306E\u9418\u304C\u9CF4\u308A\u3072\u3073\u3044\u305F\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u4ECA\u65E5\u3053\u305D\u51FA\u767A\u3060\u3002\u661F\u898B\u306E\u5854\u307E\u3067\u3001\u5730\u56F3\u306E\u9053\u3092\u305F\u3069\u3063\u3066\u3044\u3053\u3046\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u5F85\u3063\u3066\u3001\u30EA\u30AA\uFF01\u3000\u3072\u3068\u308A\u3067\u884C\u304F\u3064\u3082\u308A\u3060\u3063\u305F\u3067\u3057\u3087\u3046\uFF1F"
+    - speaker: "\u30EA\u30AA"
+      text: "\u2026\u2026\u3070\u308C\u3066\u305F\u304B\u3002\u3058\u3083\u3042\u3001\u3075\u305F\u308A\u3067\u884C\u3053\u3046\u3002"
+  - title: "\u9727\u306E\u68EE"
+    position: {x: 0.3, y: 0.34}
+    routeBend: 0.16
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u68EE\u306B\u5165\u308B\u3068\u3001\u767D\u3044\u9727\u304C\u3042\u305F\u308A\u3092\u5305\u307F\u3053\u3093\u3060\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u9053\u304C\u898B\u3048\u306A\u3044\u2026\u2026\u3002\u3053\u306E\u5149\u308B\u82D4\u3092\u305F\u3069\u308C\u3070\u51FA\u3089\u308C\u308B\u304B\u3082\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u82D4\u306F\u5317\u306B\u7D9A\u3044\u3066\u308B\u3002\u5730\u56F3\u306E\u5370\u3068\u3082\u5408\u3063\u3066\u308B\u305E\u3002"
+  - title: "\u53E4\u3044\u77F3\u6A4B"
+    position: {x: 0.5, y: 0.64}
+    routeBend: -0.16
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u8C37\u306B\u304B\u304B\u308B\u77F3\u6A4B\u306F\u3001\u3068\u3053\u308D\u3069\u3053\u308D\u5D29\u308C\u304B\u3051\u3066\u3044\u305F\u3002"
+    - speaker: "\u6A4B\u5B88"
+      text: "\u6E21\u308B\u306A\u3089\u3001\u3072\u3068\u308A\u305A\u3064\u3001\u3086\u3063\u304F\u308A\u3068\u306A\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u5148\u306B\u884C\u304F\u306D\u3002\u2026\u2026\u5927\u4E08\u592B\u3001\u3061\u3083\u3093\u3068\u6E21\u308C\u308B\uFF01"
+    - speaker: "\u30EA\u30AA"
+      text: "\u3088\u3057\u3001\u6B21\u306F\u304A\u308C\u306E\u756A\u3060\u3002"
+  - title: "\u7802\u306E\u907A\u8DE1"
+    position: {x: 0.7, y: 0.3}
+    routeBend: 0.16
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u7802\u306B\u57CB\u3082\u308C\u305F\u907A\u8DE1\u306E\u5965\u3067\u3001\u53E4\u3044\u77F3\u677F\u304C\u5149\u3063\u3066\u3044\u305F\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u5854\u306E\u7D0B\u7AE0\u3068\u540C\u3058\u5F62\u3060\u3002\u3053\u3053\u306B\u9375\u304C\u3042\u3063\u305F\u3093\u3060\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u77F3\u677F\u304C\u8A00\u3063\u3066\u308B\u3002\u300C\u661F\u306E\u898B\u3048\u308B\u591C\u306B\u3001\u6249\u306F\u3072\u3089\u304F\u300D\u3063\u3066\u3002"
+  - title: "\u661F\u898B\u306E\u5854"
+    position: {x: 0.89, y: 0.56}
+    routeBend: -0.16
+    routeStyle: 0
+    lines:
+    - speaker: 
+      text: "\u591C\u3002\u5854\u306E\u6249\u304C\u3001\u661F\u306E\u5149\u3092\u53D7\u3051\u3066\u9759\u304B\u306B\u3072\u3089\u3044\u305F\u3002"
+    - speaker: "\u30DF\u30CA"
+      text: "\u898B\u3066\u3001\u30EA\u30AA\u3002\u7A7A\u304C\u3053\u3093\u306A\u306B\u8FD1\u3044\u2026\u2026\u3002"
+    - speaker: "\u30EA\u30AA"
+      text: "\u3053\u3053\u307E\u3067\u6765\u3089\u308C\u305F\u306E\u306F\u3001\u30DF\u30CA\u304C\u3044\u305F\u304B\u3089\u3060\u3088\u3002"
+    - speaker: 
+      text: "\u3075\u305F\u308A\u306E\u65C5\u306F\u3001\u3072\u3068\u307E\u305A\u3053\u3053\u3067\u5E55\u3092\u4E0B\u308D\u3059\u3002"

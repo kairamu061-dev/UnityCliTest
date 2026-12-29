@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -30,6 +31,8 @@ public class StoryMapTest : RuntimeUITestFixture
 #if UNITY_EDITOR
         panel.panelSettings = UnityEditor.AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/PanelSettings.asset");
         panel.visualTreeAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/StoryMap/StoryMapScreen.uxml");
+        m_Screen.SetMaps(new[] { "Part1_StarTower", "Part2_Archipelago", "Part3_SnowPeak" }
+            .Select(n => UnityEditor.AssetDatabase.LoadAssetAtPath<StoryMapAsset>($"Assets/Data/StoryMaps/{n}.asset")));
 #endif
         go.SetActive(true);
         yield return null;
@@ -162,6 +165,53 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(Shown(1), Is.False);
         Assert.That(m_Screen.Line(0).Progress, Is.EqualTo(0f));
         Assert.That(rootVisualElement.Q("story-complete").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
+        // 11. The other maps come from data alone: different shapes, stage counts and route styles.
+        PlayThrough(0); // one stage cleared on 第1部, to see that each map keeps its own progress
+        simulate.Click(rootVisualElement.Q<Button>("part-1"));
+        Step(16);
+        Assert.That(m_Screen.MapIndex, Is.EqualTo(1));
+        Assert.That(m_Screen.NodeCount, Is.EqualTo(7));
+        Assert.That(Shown(0), Is.True);
+        Assert.That(Shown(1), Is.False);
+        Assert.That(m_Screen.Line(0).Dashed, Is.True, "the route to an island is a sea route");
+        Assert.That(m_Screen.Line(2).Dashed, Is.False, "two stages on one island are joined by a road");
+        Assert.That(rootVisualElement.Q<Button>("part-0").text, Does.Contain("1/5"));
+        Assert.That(rootVisualElement.Q<Label>("story-progress").text, Is.EqualTo("クリア 0 / 7"));
+        yield return Capture("story-map2-initial");
+        for (var i = 0; i < 4; i++)
+            PlayThrough(i);
+        Step(500);
+        yield return Capture("story-map2-mid");
+        for (var i = 4; i < 7; i++)
+            PlayThrough(i);
+        Assert.That(m_Screen.Progress.IsComplete, Is.True);
+        Step(600);
+        yield return Capture("story-map2-complete");
+
+        // Switching while a route grows: the progress is already settled, so the other map shows it whole.
+        simulate.Click(rootVisualElement.Q<Button>("part-2"));
+        Step(16);
+        Assert.That(m_Screen.NodeCount, Is.EqualTo(4));
+        yield return Capture("story-map3-initial");
+        simulate.Click(m_Screen.NodeButton(0));
+        Step(16);
+        simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
+        Step(100);
+        Assert.That(m_Screen.IsBusy, Is.True);
+        simulate.Click(rootVisualElement.Q<Button>("part-0"));
+        Step(16);
+        Assert.That(m_Screen.IsBusy, Is.False, "switching maps ends the animation");
+        Assert.That(Shown(1), Is.True, "第1部 still has its second stage open");
+        simulate.Click(rootVisualElement.Q<Button>("part-2"));
+        Step(16);
+        Assert.That(Shown(1), Is.True);
+        Assert.That(m_Screen.Line(0).Progress, Is.EqualTo(1f));
+        for (var i = 1; i < 4; i++)
+            PlayThrough(i);
+        Assert.That(m_Screen.Progress.IsComplete, Is.True);
+        Step(600);
+        yield return Capture("story-map3-complete");
 
         Object.Destroy(go);
         Object.Destroy(m_Camera.gameObject);

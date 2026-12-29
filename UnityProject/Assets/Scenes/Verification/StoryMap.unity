@@ -256,6 +256,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49b83e292fd50ca42ba5e3def3915e25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::StoryMapScreenController
+  maps:
+  - {fileID: 11400000, guid: d745b3beab0a0de4db391ff2a4c21baa, type: 2}
+  - {fileID: 11400000, guid: 56c91da8b731a3d4896213a43b383aaa, type: 2}
+  - {fileID: 11400000, guid: dfe4f20a7b575b54fa38a0bd7d462bfc, type: 2}
 --- !u!1931382934 &1778504278
 PanelRenderer:
   m_ObjectHideFlags: 0
