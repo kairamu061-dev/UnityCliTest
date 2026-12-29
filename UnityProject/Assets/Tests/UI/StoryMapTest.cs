@@ -243,7 +243,7 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(m_Screen.IsBusy, Is.False, "no unlock for a replay");
         Assert.That(m_Screen.Line(0).Progress, Is.EqualTo(1f));
 
-        // 7b. A tap during the unlock skips to its end, and doesn't open the icon it lands on.
+        // 7b. During the unlock a single tap does nothing; a double tap skips to the end, and opens nothing.
         BringIntoView(1);
         simulate.Click(m_Screen.NodeButton(1));
         Step(16);
@@ -253,8 +253,15 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(frame.worldBound.Contains(m_Screen.NodeButton(1).worldBound.center), Is.True);
         simulate.Click(m_Screen.NodeButton(1));
         Step(16);
-        Assert.That(m_Screen.IsBusy, Is.False, "the tap skipped the unlock");
-        Assert.That(reader.IsOpen, Is.False, "the skipping tap opened nothing");
+        Assert.That(m_Screen.IsBusy, Is.True, "a single tap doesn't cut the unlock short");
+        Assert.That(reader.IsOpen, Is.False, "nor opens a story");
+        // Long enough after that tap that it doesn't pair with the double tap below.
+        System.Threading.Thread.Sleep((int)StoryMapPanManipulator.DoubleTapMs + 50);
+        Assert.That(m_Screen.IsBusy, Is.True);
+        simulate.DoubleClick(m_Screen.NodeButton(1));
+        Step(16);
+        Assert.That(m_Screen.IsBusy, Is.False, "the double tap skipped the unlock");
+        Assert.That(reader.IsOpen, Is.False, "the skipping taps opened nothing");
         Assert.That(Shown(2), Is.True);
         Assert.That(m_Screen.Line(1).Progress, Is.EqualTo(1f));
         Assert.That(m_Screen.Node(2).Q(className: "story-node__body").resolvedStyle.translate.y, Is.EqualTo(0f));

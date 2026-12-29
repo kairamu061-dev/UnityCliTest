@@ -325,22 +325,27 @@ public sealed class StoryMapPanManipulator : PointerManipulator
 {
     public const float DragThreshold = 8f;
     const float VelocityWindowMs = 90f;
+    /// <summary>Two presses this close in time (ms) and space (px) during an unlock make the double tap that skips it.</summary>
+    public const long DoubleTapMs = 400;
+    const float DoubleTapDistance = 40f;
 
     readonly StoryMapCamera m_Camera;
     readonly Func<bool> m_Locked;
-    readonly Action m_TapWhileLocked;
+    readonly Action m_DoubleTapWhileLocked;
+    long m_LockedPressTime = -1;
+    Vector2 m_LockedPressPosition;
     int m_PointerId = -1;
     Vector2 m_Start, m_Last;
     bool m_Dragging;
     Vector2 m_Velocity;
     long m_LastTime;
 
-    /// <param name="locked">While true (an unlock plays) the map can't be moved; a press calls <paramref name="tapWhileLocked"/>.</param>
-    public StoryMapPanManipulator(StoryMapCamera camera, Func<bool> locked, Action tapWhileLocked)
+    /// <param name="locked">While true (an unlock plays) the map can't be moved; a double tap calls <paramref name="doubleTapWhileLocked"/>.</param>
+    public StoryMapPanManipulator(StoryMapCamera camera, Func<bool> locked, Action doubleTapWhileLocked)
     {
         m_Camera = camera;
         m_Locked = locked;
-        m_TapWhileLocked = tapWhileLocked;
+        m_DoubleTapWhileLocked = doubleTapWhileLocked;
     }
 
     /// <summary>True from a press that turned into a drag (or skipped an animation) until the next press: its click is not a tap.</summary>
@@ -376,9 +381,17 @@ public sealed class StoryMapPanManipulator : PointerManipulator
         PressWasConsumed = false;
         if (m_Locked())
         {
-            // A tap during the unlock skips it; the press must not then open the icon under it.
+            // During the unlock a single tap does nothing (a stray tap shouldn't cut it short); a double tap skips
+            // it. Either way the press must not open the icon under it. The count comes from UI Toolkit when it
+            // has one, else from the time and place of the previous press.
             PressWasConsumed = true;
-            m_TapWhileLocked?.Invoke();
+            var position = (Vector2)evt.position;
+            var second = evt.clickCount >= 2 ||
+                m_LockedPressTime >= 0 && evt.timestamp - m_LockedPressTime <= DoubleTapMs && (position - m_LockedPressPosition).magnitude <= DoubleTapDistance;
+            m_LockedPressTime = second ? -1 : evt.timestamp;
+            m_LockedPressPosition = position;
+            if (second)
+                m_DoubleTapWhileLocked?.Invoke();
             return;
         }
         m_PointerId = evt.pointerId;

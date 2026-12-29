@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 /// Every map is a <see cref="StoryMapAsset"/>; the part buttons in the header switch between them.
 /// The map opens zoomed in on the newest stage (<see cref="StoryMapCamera"/>); drag to look around, wheel to zoom.
 /// An unlock is a short sequence: the camera follows the road as it grows, then the next icon drops in from above,
-/// turning once on its Y axis, and lands with a ring and a small shake. A tap during it skips to the end.
+/// turning once on its Y axis, and lands with a ring and a small shake. A double tap during it skips to the end; a single tap does nothing.
 /// The progress is settled first (StoryProgress, one per map); the route and the pop are presentation only,
 /// and the view can always be rebuilt from the progress (on reload, 最初から or a map switch).
 /// </summary>
@@ -442,7 +442,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
         shadow.style.scale = StyleKeyword.Null;
     }
 
-    /// <summary>A tap during an unlock: everything jumps to how it ends.</summary>
+    /// <summary>A double tap during an unlock: everything jumps to how it ends.</summary>
     public void SkipUnlock()
     {
         if (!IsBusy)
