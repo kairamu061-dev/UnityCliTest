@@ -418,3 +418,67 @@
 .app-root .part-button--complete {
     border-color: #f4cf6a;
 }
+
+/* ---- Camera: the world is sized and moved from code (StoryMapCamera) ---- */
+.map-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---- A new icon drops in: StoryMapScreenController drives translate, scale and opacity inline ---- */
+.story-node__shadow {
+    position: absolute;
+    left: -46px;
+    top: 22px;
+    width: 92px;
+    height: 28px;
+    border-radius: 46px;
+    background-color: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+}
+
+.story-node--dropping .story-node__body {
+    transition-duration: 0s;
+}
+
+.story-node--dropping .story-node__title {
+    opacity: 0;
+    transition-delay: 0s;
+}
+
+/* The back of the coin while it turns: plain, darker, no number. */
+.app-root .story-node--back .story-node__button {
+    background-color: #1f1a10;
+    border-color: #b8923a;
+}
+
+.story-node--back .story-node__number,
+.story-node--back .story-node__next {
+    opacity: 0;
+}
+
+/* The ring that spreads on the ground where the icon lands. */
+.story-node__ring {
+    position: absolute;
+    left: -70px;
+    top: -70px;
+    width: 140px;
+    height: 140px;
+    border-radius: 70px;
+    border-width: 6px;
+    border-color: rgba(255, 233, 168, 0.95);
+    opacity: 0;
+    scale: 1.9 1.9;
+    transition-property: scale, opacity;
+    transition-duration: 600ms;
+    transition-timing-function: ease-out-cubic;
+}
+
+.story-node--ring-start .story-node__ring {
+    opacity: 0.9;
+    scale: 0.5 0.5;
+    transition-duration: 0s;
+}

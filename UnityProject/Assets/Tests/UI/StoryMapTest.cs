@@ -54,8 +54,84 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(rootVisualElement.Q<Label>("story-progress").text, Is.EqualTo("クリア 0 / 5"));
         yield return Capture("story-initial");
 
+        // 1b. The camera: zoomed in on the first stage so 40% of the map's width is in view.
+        var camera = m_Screen.Camera;
+        var frame = rootVisualElement.Q("map-frame");
+        Assert.That(camera.Zoom, Is.EqualTo(StoryMapCamera.FocusZoom).Within(0.001f));
+        Assert.That(camera.VisibleShare, Is.EqualTo(0.4f).Within(0.001f));
+        Assert.That(frame.worldBound.Contains(m_Screen.NodeButton(0).worldBound.center), Is.True, "the first stage is in view");
+        Assert.That(m_Screen.Node(0).resolvedStyle.scale.value.x, Is.EqualTo(StoryMapScreenController.IconScale(camera.Zoom)).Within(0.01f));
+        Debug.Log($"[UI check] camera zoom {camera.Zoom} centre {camera.Center} view {camera.VisibleRect}");
+
+        // 1c. Dragging the map moves the view the other way, by the same distance on screen.
+        var mid = frame.worldBound.center;
+        var before = camera.Center;
+        simulate.MouseDown(mid);
+        simulate.MouseMove(mid, mid + new Vector2(-200f, 0f));
+        simulate.MouseUp(mid + new Vector2(-200f, 0f));
+        Step(16);
+        var expected = 200f / (camera.FrameSize.x * camera.Zoom);
+        Debug.Log($"[UI check] drag 200 px: centre {before.x:0.000} -> {camera.Center.x:0.000} (expected +{expected:0.000})");
+        Assert.That(camera.Center.x - before.x, Is.EqualTo(expected).Within(0.004f));
+
+        // 1d. A drag that starts on an icon moves the map and doesn't open the story.
+        var onIcon = m_Screen.NodeButton(0).worldBound.center;
+        simulate.MouseDown(onIcon);
+        simulate.MouseMove(onIcon, onIcon + new Vector2(0f, 120f));
+        simulate.MouseUp(onIcon + new Vector2(0f, 120f));
+        Step(16);
+        Assert.That(reader.IsOpen, Is.False, "a drag is not a tap");
+
+        // 1e. Past the edge the map follows less (rubber band), and springs back after letting go.
+        var far = mid + new Vector2(3000f, 3000f);
+        simulate.MouseDown(mid);
+        simulate.MouseMove(mid, far);
+        var stretched = camera.Center;
+        Assert.That(stretched, Is.Not.EqualTo(StoryMapCamera.Clamp(stretched, camera.Zoom)), "pulled past the edge");
+        Assert.That(StoryMapCamera.Clamp(stretched, camera.Zoom).x - stretched.x, Is.LessThan(0.12f / camera.Zoom), "but not far");
+        simulate.MouseUp(far);
+        Step(16);
+        for (var i = 0; i < 40; i++)
+            Step(16);
+        Debug.Log($"[UI check] rubber band {stretched} -> {camera.Center}");
+        Assert.That(Vector2.Distance(camera.Center, StoryMapCamera.Clamp(camera.Center, camera.Zoom)), Is.LessThan(0.001f), "back inside the map");
+
+        // 1f. The wheel zooms around the mouse: the map point under it stays under it.
+        // (From the middle of the map: near an edge the view stops at the edge instead.)
+        camera.Jump(new Vector2(0.5f, 0.5f), StoryMapCamera.FocusZoom);
+        Step(16);
+        var mouse = mid + new Vector2(160f, 90f);
+        var anchor = camera.FrameToMap(frame.WorldToLocal(mouse));
+        var zoomBefore = camera.Zoom;
+        simulate.ScrollWheel(new Vector2(0f, 6f), mouse);
+        for (var i = 0; i < 30; i++)
+            Step(16);
+        var anchorAfter = camera.FrameToMap(frame.WorldToLocal(mouse));
+        Debug.Log($"[UI check] wheel zoom {zoomBefore:0.00} -> {camera.Zoom:0.00}, point under mouse {anchor} -> {anchorAfter}");
+        Assert.That(camera.Zoom, Is.LessThan(zoomBefore));
+        Assert.That(Vector2.Distance(anchor, anchorAfter), Is.LessThan(0.003f));
+        for (var i = 0; i < 12; i++)
+        {
+            simulate.ScrollWheel(new Vector2(0f, 10f), mouse);
+            Step(100);
+        }
+        Assert.That(camera.Zoom, Is.EqualTo(StoryMapCamera.MinZoom).Within(0.001f), "zooms out to the whole map, no further");
+        Assert.That(camera.Center, Is.EqualTo(new Vector2(0.5f, 0.5f)));
+        yield return Capture("story-zoomed-out");
+        for (var i = 0; i < 20; i++)
+        {
+            simulate.ScrollWheel(new Vector2(0f, -10f), mouse);
+            Step(100);
+        }
+        Assert.That(camera.Zoom, Is.EqualTo(StoryMapCamera.MaxZoom).Within(0.001f), "and in up to the limit");
+        // Back to how the map opens.
+        m_Screen.SelectMap(0);
+        Step(16);
+        Assert.That(camera.Zoom, Is.EqualTo(StoryMapCamera.FocusZoom).Within(0.001f));
+
         // 2. Where a hidden stage would be, a tap finds nothing to open.
-        simulate.Click(MapPoint(1));
+        if (frame.worldBound.Contains(MapPoint(1)))
+            simulate.Click(MapPoint(1));
         Step(16);
         Assert.That(reader.IsOpen, Is.False);
         Assert.That(m_Screen.OpenStage(1), Is.False, "a locked stage can't be opened");
@@ -83,7 +159,7 @@ public class StoryMapTest : RuntimeUITestFixture
         yield return Capture("story-reader-speaker");
         Assert.That(progress.ClearedCount, Is.EqualTo(0), "not cleared before the story ends");
 
-        // 4. スキップ ends the story: the stage is cleared at once, and the road starts to grow.
+        // 4. スキップ ends the story: the stage is cleared at once, and the unlock starts.
         simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
         Step(16);
         Assert.That(reader.IsOpen, Is.False);
@@ -92,66 +168,111 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(Shown(1), Is.False, "the next icon waits for the road");
         Assert.That(m_Screen.Node(0).ClassListContains("story-node--cleared"), Is.True);
 
-        // Taps during the animation do nothing.
-        simulate.Click(m_Screen.NodeButton(0));
-        Step(16);
-        Assert.That(reader.IsOpen, Is.False, "no story opens while the road grows");
-
-        // 5. The road grows smoothly.
+        // 5. The road grows (after the camera is back on the stage, if needed), and the camera follows its tip.
+        for (var i = 0; i < 60 && m_Screen.Line(0).Progress <= 0f; i++)
+            Step(16);
+        var grow = m_Screen.GrowDurationMs(0);
         var samples = new List<float>();
+        var cameraStart = camera.Center;
         for (var i = 0; i < 5; i++)
         {
-            Step(StoryMapScreenController.LineGrowMs / 6);
+            Step(grow / 6);
             samples.Add(m_Screen.Line(0).Progress);
+            var tip = camera.MapToFrame(TipOnMap(m_Screen.Line(0)));
+            Assert.That(new Rect(Vector2.zero, camera.FrameSize).Contains(tip), Is.True, $"the tip stays in view ({tip})");
             if (i == 2)
                 yield return Capture("story-line-growing");
         }
-        Debug.Log("[UI check] road progress " + string.Join(", ", samples.ConvertAll(s => s.ToString("0.00"))));
+        Debug.Log($"[UI check] road {grow} ms, progress " + string.Join(", ", samples.ConvertAll(s => s.ToString("0.00"))) + $"; camera {cameraStart} -> {camera.Center}");
         for (var i = 1; i < samples.Count; i++)
             Assert.That(samples[i], Is.GreaterThan(samples[i - 1]), "the road keeps growing");
         Assert.That(samples[0], Is.GreaterThan(0f));
         Assert.That(samples[samples.Count - 1], Is.LessThan(1f));
+        Assert.That(Vector2.Distance(cameraStart, camera.Center), Is.GreaterThan(0.01f), "the camera moves with the road");
         Assert.That(Shown(1), Is.False, "still hidden while the road grows");
 
-        // 6. At the road's end the next icon pops up, and taps work again after the pop.
-        Step(StoryMapScreenController.LineGrowMs / 3);
-        Step(16);
+        // 6. At the road's end the next icon drops in from above, turning once on the way down.
+        for (var i = 0; i < 60 && !Shown(1); i++)
+            Step(16);
         Assert.That(m_Screen.Line(0).Progress, Is.EqualTo(1f));
-        Assert.That(Shown(1), Is.True);
-        Assert.That(m_Screen.IsBusy, Is.True, "busy during the pop");
-        Step(StoryMapScreenController.RevealMs + 50);
+        Assert.That(m_Screen.IsBusy, Is.True, "busy during the drop");
+        var body = m_Screen.Node(1).Q(className: "story-node__body");
+        var heights = new List<float>();
+        var widths = new List<float>();
+        var sawBack = false;
+        for (var t = 0L; t < StoryMapScreenController.DropMs; t += 32)
+        {
+            heights.Add(body.resolvedStyle.translate.y);
+            widths.Add(body.resolvedStyle.scale.value.x);
+            sawBack |= m_Screen.Node(1).ClassListContains("story-node--back");
+            if (t == 320)
+                yield return Capture("story-icon-dropping");
+            Step(32);
+        }
+        Debug.Log("[UI check] drop height " + string.Join(", ", heights.ConvertAll(h => h.ToString("0"))));
+        Debug.Log("[UI check] drop width " + string.Join(", ", widths.ConvertAll(w => w.ToString("0.00"))));
+        Assert.That(heights[0], Is.LessThan(-StoryMapScreenController.DropHeight * 0.9f), "starts high above");
+        for (var i = 1; i < heights.Count; i++)
+            Assert.That(heights[i], Is.GreaterThanOrEqualTo(heights[i - 1]), "falls without going back up");
+        Assert.That(widths.Min(), Is.LessThan(0.2f), "edge-on during the turn");
+        Assert.That(sawBack, Is.True, "the back shows half-way round");
+        Step(StoryMapScreenController.LandMs + 50);
         Step(16);
-        Assert.That(m_Screen.IsBusy, Is.False);
+        Assert.That(m_Screen.IsBusy, Is.False, "taps work again after the landing");
+        Assert.That(body.resolvedStyle.translate.y, Is.EqualTo(0f));
+        Assert.That(body.resolvedStyle.scale.value.x, Is.EqualTo(1f));
+        Assert.That(m_Screen.Node(1).ClassListContains("story-node--back"), Is.False);
+        for (var i = 0; i < 50; i++)
+            Step(16); // the camera settles on the new stage
+        Assert.That(Vector2.Distance(camera.Center, StoryMapCamera.Clamp(m_Screen.FocusPoint(), camera.Zoom)), Is.LessThan(0.005f), "the camera rests on the new stage");
         Assert.That(m_Screen.Node(1).ClassListContains("story-node--current"), Is.True);
-        var tip = m_Screen.Line(0).TipPosition;
+        var roadEnd = m_Screen.Line(0).TipPosition;
         var nodeCenter = m_Screen.Line(0).WorldToLocal(m_Screen.NodeButton(1).worldBound.center);
-        Debug.Log($"[UI check] road end {tip} / next icon {nodeCenter}");
-        Assert.That(Vector2.Distance(tip, nodeCenter), Is.LessThan(4f), "the road ends at the next icon");
+        Debug.Log($"[UI check] road end {roadEnd} / next icon {nodeCenter}");
+        Assert.That(Vector2.Distance(roadEnd, nodeCenter), Is.LessThan(4f), "the road ends at the next icon");
 
         // 7. Replaying a cleared stage shows its story again but changes nothing.
+        // The camera now rests on stage 2; bring stage 1 into view first, as a player would by dragging.
+        BringIntoView(0);
         simulate.Click(m_Screen.NodeButton(0));
         Step(16);
         Assert.That(reader.IsOpen, Is.True);
         simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
         Step(16);
         Assert.That(progress.ClearedCount, Is.EqualTo(1));
-        Assert.That(m_Screen.IsBusy, Is.False, "no road animation for a replay");
+        Assert.That(m_Screen.IsBusy, Is.False, "no unlock for a replay");
         Assert.That(m_Screen.Line(0).Progress, Is.EqualTo(1f));
 
-        // 8. Stages 2 and 3, then a capture with the third stage cleared and the fourth waiting.
-        PlayThrough(1);
+        // 7b. A tap during the unlock skips to its end, and doesn't open the icon it lands on.
+        BringIntoView(1);
+        simulate.Click(m_Screen.NodeButton(1));
+        Step(16);
+        simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
+        Step(16);
+        Assert.That(m_Screen.IsBusy, Is.True);
+        Assert.That(frame.worldBound.Contains(m_Screen.NodeButton(1).worldBound.center), Is.True);
+        simulate.Click(m_Screen.NodeButton(1));
+        Step(16);
+        Assert.That(m_Screen.IsBusy, Is.False, "the tap skipped the unlock");
+        Assert.That(reader.IsOpen, Is.False, "the skipping tap opened nothing");
+        Assert.That(Shown(2), Is.True);
+        Assert.That(m_Screen.Line(1).Progress, Is.EqualTo(1f));
+        Assert.That(m_Screen.Node(2).Q(className: "story-node__body").resolvedStyle.translate.y, Is.EqualTo(0f));
+        Assert.That(Vector2.Distance(camera.Center, StoryMapCamera.Clamp(m_Screen.FocusPoint(), camera.Zoom)), Is.LessThan(0.001f));
+
+        // 8. Stage 3, then a capture with the third stage cleared and the fourth waiting.
         PlayThrough(2);
         Assert.That(progress.ClearedCount, Is.EqualTo(3));
         Assert.That(Shown(3), Is.True);
         Assert.That(Shown(4), Is.False);
-        Step(500); // let the fourth icon's pop finish for the capture
         yield return Capture("story-stage3");
 
-        // 9. The last stage: no road after it, and the all-cleared banner.
+        // 9. The last stage: no road after it; the camera pulls back to the whole map, and the banner shows.
         PlayThrough(3);
         PlayThrough(4);
         Assert.That(progress.IsComplete, Is.True);
         Assert.That(m_Screen.IsBusy, Is.False);
+        Assert.That(camera.Zoom, Is.EqualTo(StoryMapCamera.MinZoom).Within(0.001f), "a finished map is shown whole");
         Assert.That(rootVisualElement.Q("story-complete").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
         Assert.That(rootVisualElement.Q<Label>("story-progress").text, Is.EqualTo("クリア 5 / 5"));
         Step(600);
@@ -224,11 +345,30 @@ public class StoryMapTest : RuntimeUITestFixture
         Assert.That(m_Screen.Reader.IsOpen, Is.True, $"stage {index + 1} opens");
         simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
         Step(16);
-        Step(StoryMapScreenController.LineGrowMs + 50);
-        Step(16);
-        Step(StoryMapScreenController.RevealMs + 50);
+        for (var i = 0; i < 80 && m_Screen.IsBusy; i++)
+            Step(50);
+        Assert.That(m_Screen.IsBusy, Is.False, $"stage {index + 1}'s unlock ends");
+        // Let the camera settle, so the next icon is where it rests.
+        Step(StoryMapScreenController.SettleMs + 50);
         Step(16);
         Assert.That(m_Screen.Progress.ClearedCount, Is.EqualTo(index + 1));
+    }
+
+    void BringIntoView(int index)
+    {
+        var frame = rootVisualElement.Q("map-frame").worldBound;
+        if (frame.Contains(m_Screen.NodeButton(index).worldBound.center))
+            return;
+        m_Screen.Camera.Jump(m_Screen.Map.stages[index].position, m_Screen.Camera.Zoom);
+        Step(16);
+        Assert.That(frame.Contains(m_Screen.NodeButton(index).worldBound.center), Is.True);
+    }
+
+    static Vector2 TipOnMap(StoryPathLine line)
+    {
+        var rect = line.contentRect;
+        var tip = line.TipPosition;
+        return new Vector2(tip.x / rect.width, tip.y / rect.height);
     }
 
     bool Shown(int index) => m_Screen.Node(index).resolvedStyle.display == DisplayStyle.Flex;

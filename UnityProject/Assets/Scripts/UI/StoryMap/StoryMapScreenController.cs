@@ -7,17 +7,32 @@ using UnityEngine.UIElements;
 /// The story map: stage icons on a 2D map. Tapping the glowing icon plays its story; when the story ends the
 /// stage is cleared, a route grows from it to the next stage, and the next icon pops up at the route's end.
 /// Every map is a <see cref="StoryMapAsset"/>; the part buttons in the header switch between them.
+/// The map opens zoomed in on the newest stage (<see cref="StoryMapCamera"/>); drag to look around, wheel to zoom.
+/// An unlock is a short sequence: the camera follows the road as it grows, then the next icon drops in from above,
+/// turning once on its Y axis, and lands with a ring and a small shake. A tap during it skips to the end.
 /// The progress is settled first (StoryProgress, one per map); the route and the pop are presentation only,
 /// and the view can always be rebuilt from the progress (on reload, 最初から or a map switch).
 /// </summary>
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class StoryMapScreenController : MonoBehaviour
 {
-    public const long LineGrowMs = 900;
-    public const long RevealMs = 500;
+    /// <summary>How fast a road grows, in map pixels (StoryMapValidator.MapSize) per ms, and the limits on its time.</summary>
+    public const float GrowSpeed = 0.6f;
+    public const long MinGrowMs = 700;
+    public const long MaxGrowMs = 1600;
+    /// <summary>The longest the camera takes to come back to the cleared stage before the road grows.</summary>
+    public const long ApproachMs = 450;
+    public const long DropMs = 650;
+    public const long LandMs = 420;
+    public const long SettleMs = 650;
+    public const long ZoomOutMs = 1100;
+    /// <summary>How high above its place a new icon starts falling, in icon pixels.</summary>
+    public const float DropHeight = 360f;
     public const long PulseMs = 900;
 
     const string HiddenClass = "story-node--hidden";
+    const string DroppingClass = "story-node--dropping";
+    const string BackClass = "story-node--back";
 
     [SerializeField] StoryMapCatalog catalog;
 
@@ -40,6 +55,9 @@ public sealed class StoryMapScreenController : MonoBehaviour
     StoryMapBackground m_Background;
     VisualElement m_PathLayer;
     VisualElement m_NodeLayer;
+    VisualElement m_Frame;
+    VisualElement m_World;
+    StoryMapPanManipulator m_Pan;
     // The stage whose icon waits for its route to finish growing; -1 when nothing is waiting.
     int m_RevealIndex = -1;
     // The breathing glow on the current icon runs for the screen's lifetime, apart from the motions 最初から cancels.
@@ -50,6 +68,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
     public StoryMapAsset Map => maps.Count > 0 ? maps[MapIndex] : null;
     public StoryProgress Progress => ProgressOf(MapIndex);
     public StoryReader Reader { get; private set; }
+    public StoryMapCamera Camera { get; private set; }
     public VisualElement Root { get; private set; }
     /// <summary>True while a route grows or an icon pops up: taps on the map wait until it ends.</summary>
     public bool IsBusy { get; private set; }
@@ -108,6 +127,12 @@ public sealed class StoryMapScreenController : MonoBehaviour
         m_Background = root.Q<StoryMapBackground>("map-background");
         m_PathLayer = root.Q("path-layer");
         m_NodeLayer = root.Q("node-layer");
+        m_Frame = root.Q("map-frame");
+        m_World = root.Q("map-world");
+        Camera = new StoryMapCamera(m_Frame, m_World);
+        Camera.ZoomChanged += ApplyZoom;
+        m_Pan = new StoryMapPanManipulator(Camera, () => IsBusy, SkipUnlock);
+        m_Frame.AddManipulator(m_Pan);
         Reader = new StoryReader(root, Track) { SpeakerColor = speaker => Map.SpeakerColor(speaker) };
         Wire("story-restart", ResetProgress);
         BuildPartButtons(root.Q("part-tabs"));
@@ -122,6 +147,11 @@ public sealed class StoryMapScreenController : MonoBehaviour
     void Detach()
     {
         CancelMotions();
+        if (m_Pan != null)
+            m_Frame?.RemoveManipulator(m_Pan);
+        m_Pan = null;
+        Camera?.Dispose();
+        Camera = null;
         m_Pulse?.Pause();
         m_Pulse = null;
         Reader?.Cancel();
@@ -151,6 +181,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
         Reader?.Cancel();
         Progress.Reset();
         RefreshView();
+        FrameCurrentStage();
     }
 
     /// <summary>What a tap on a stage icon does. Ignored while a route grows, and for locked stages.</summary>
@@ -183,6 +214,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
         m_Title.text = Map.title;
         BuildMap();
         RefreshView();
+        FrameCurrentStage();
     }
 
     void BuildMap()
@@ -223,7 +255,12 @@ public sealed class StoryMapScreenController : MonoBehaviour
             pulse.AddToClassList("story-node__pulse");
             var button = new Button { name = "stage-button-" + i };
             button.AddToClassList("story-node__button");
-            button.clicked += () => OpenStage(index);
+            // A press that turned into a drag of the map (or skipped an unlock) is not a tap on the icon.
+            button.clicked += () =>
+            {
+                if (m_Pan == null || !m_Pan.PressWasConsumed)
+                    OpenStage(index);
+            };
             var number = new Label((i + 1).ToString()) { pickingMode = PickingMode.Ignore };
             number.AddToClassList("story-node__number");
             button.Add(number);
@@ -231,6 +268,12 @@ public sealed class StoryMapScreenController : MonoBehaviour
             clear.AddToClassList("story-node__clear");
             var next = new Label("NEXT") { pickingMode = PickingMode.Ignore };
             next.AddToClassList("story-node__next");
+            var shadow = new VisualElement { pickingMode = PickingMode.Ignore };
+            shadow.AddToClassList("story-node__shadow");
+            var ring = new VisualElement { pickingMode = PickingMode.Ignore };
+            ring.AddToClassList("story-node__ring");
+            node.Add(shadow);
+            node.Add(ring);
             body.Add(pulse);
             body.Add(button);
             body.Add(clear);
@@ -258,39 +301,189 @@ public sealed class StoryMapScreenController : MonoBehaviour
         m_RevealIndex = nextIndex < Progress.Count ? nextIndex : -1;
         RefreshView();
         Track(UiMotion.PlayFrom(m_Nodes[index], "story-node--stamp"));
-        if (m_RevealIndex >= 0)
+        IsBusy = true;
+        if (m_RevealIndex < 0)
+        {
+            // The last stage: pull back to the whole map, then the banner.
+            Camera.MoveTo(new Vector2(0.5f, 0.5f), StoryMapCamera.MinZoom, ZoomOutMs);
+            Track(UiMotion.PlayFrom(m_Complete, "story-complete--hidden", ZoomOutMs / 2));
+            Track(Root.schedule.Execute(() => IsBusy = false).StartingIn(ZoomOutMs));
+            return;
+        }
+        // If the player looked away, come back to the cleared stage first, so the road starts on screen.
+        var from = Map.stages[index].position;
+        var offset = Camera.MapToFrame(from) - Camera.FrameSize * 0.5f;
+        var approach = offset.magnitude > Mathf.Min(Camera.FrameSize.x, Camera.FrameSize.y) * 0.2f ? ApproachMs : 0;
+        if (approach == 0)
+        {
             GrowLine(index);
-        else
-            Track(UiMotion.PlayFrom(m_Complete, "story-complete--hidden", 200));
+            return;
+        }
+        Camera.MoveTo(from, Camera.Zoom, approach);
+        Track(Root.schedule.Execute(() => GrowLine(index)).StartingIn(approach));
+    }
+
+    /// <summary>How long the road into stage <paramref name="lineIndex"/> + 1 takes to grow: longer roads take longer.</summary>
+    public long GrowDurationMs(int lineIndex)
+    {
+        var a = Vector2.Scale(Map.stages[lineIndex].position, StoryMapValidator.MapSize);
+        var b = Vector2.Scale(Map.stages[lineIndex + 1].position, StoryMapValidator.MapSize);
+        var length = StoryPathLine.CurveLength(a, b, Map.stages[lineIndex + 1].routeBend);
+        return (long)Mathf.Clamp(length / GrowSpeed, MinGrowMs, MaxGrowMs);
     }
 
     void GrowLine(int index)
     {
-        IsBusy = true;
         var line = m_Lines[index];
         line.Progress = 0f;
+        var duration = GrowDurationMs(index);
+        Camera.Follow(() => TipOnMap(line));
         long elapsed = 0;
         IVisualElementScheduledItem grow = null;
         grow = line.schedule.Execute(timer =>
         {
             elapsed += timer.deltaTime;
-            var t = Mathf.Clamp01(elapsed / (float)LineGrowMs);
+            var t = Mathf.Clamp01(elapsed / (float)duration);
             // Ease in and out: the route starts gently, speeds up, and settles on the next stage.
             line.Progress = t * t * (3f - 2f * t);
             if (t < 1f)
                 return;
             grow.Pause();
-            Reveal(index + 1);
+            DropIn(index + 1);
         }).Every(16);
         Track(grow);
     }
 
-    void Reveal(int index)
+    // The growing tip in map coordinates (0–1), for the camera to follow.
+    static Vector2 TipOnMap(StoryPathLine line)
+    {
+        var rect = line.contentRect;
+        if (rect.width <= 0f || rect.height <= 0f)
+            return line.To;
+        var tip = line.TipPosition;
+        return new Vector2(tip.x / rect.width, tip.y / rect.height);
+    }
+
+    /// <summary>
+    /// The new icon falls from above and turns once on its Y axis on the way down. UI Toolkit only rotates in the
+    /// plane, so the turn is the icon's width going through cos(angle), with the plain back shown while it faces away.
+    /// Then it lands: a squash and a bounce, a ring on the ground, a small shake; the camera settles last.
+    /// </summary>
+    void DropIn(int index)
     {
         m_RevealIndex = -1;
         RefreshView();
-        Track(UiMotion.PlayFrom(m_Nodes[index], HiddenClass));
-        Track(m_Nodes[index].schedule.Execute(() => IsBusy = false).StartingIn(RevealMs));
+        var node = m_Nodes[index];
+        var body = node.Q(className: "story-node__body");
+        var shadow = node.Q(className: "story-node__shadow");
+        var target = Map.stages[index].position;
+        Camera.Follow(() => target);
+        node.AddToClassList(DroppingClass);
+        long elapsed = 0;
+        var landed = false;
+        IVisualElementScheduledItem drop = null;
+        void Pose(long time)
+        {
+            if (time < DropMs)
+            {
+                var t = time / (float)DropMs;
+                // Falling: slow at the top, fastest at the ground. The turn slows as it lands, ending face up.
+                var angle = 360f * (1f - (1f - t) * (1f - t));
+                var cos = Mathf.Cos(angle * Mathf.Deg2Rad);
+                node.EnableInClassList(BackClass, cos < 0f);
+                body.style.translate = new Translate(0f, -DropHeight * (1f - t * t));
+                body.style.scale = new Scale(new Vector2(Mathf.Max(Mathf.Abs(cos), 0.06f), 1f));
+                body.style.opacity = Mathf.Clamp01(t / 0.2f);
+                shadow.style.opacity = 0.55f * t;
+                shadow.style.scale = new Scale(Vector2.one * (0.3f + 0.7f * t));
+                return;
+            }
+            if (!landed)
+            {
+                landed = true;
+                node.RemoveFromClassList(BackClass);
+                Track(UiMotion.PlayFrom(node, "story-node--ring-start"));
+                Camera.Shake(7f, 260f);
+            }
+            var u = Mathf.Clamp01((time - DropMs) / (float)LandMs);
+            // Squashed flat on impact, then a damped bounce back to its shape.
+            var squash = 0.3f * Mathf.Exp(-4f * u) * Mathf.Cos(3f * Mathf.PI * u);
+            body.style.translate = new Translate(0f, 0f);
+            body.style.scale = new Scale(new Vector2(1f + squash * 0.7f, 1f - squash));
+            body.style.opacity = 1f;
+            shadow.style.opacity = 0.55f * (1f - u);
+            shadow.style.scale = new Scale(Vector2.one * (1f + 0.3f * u));
+            if (u < 1f)
+                return;
+            drop.Pause();
+            ClearDrop(node);
+            Camera.MoveTo(FocusPoint(), Camera.Zoom, SettleMs);
+            IsBusy = false;
+        }
+        Pose(0);
+        drop = node.schedule.Execute(timer =>
+        {
+            elapsed += timer.deltaTime;
+            Pose(elapsed);
+        }).Every(16);
+        Track(drop);
+    }
+
+    static void ClearDrop(VisualElement node)
+    {
+        node.RemoveFromClassList(DroppingClass);
+        node.RemoveFromClassList(BackClass);
+        var body = node.Q(className: "story-node__body");
+        body.style.translate = StyleKeyword.Null;
+        body.style.scale = StyleKeyword.Null;
+        body.style.opacity = StyleKeyword.Null;
+        var shadow = node.Q(className: "story-node__shadow");
+        shadow.style.opacity = StyleKeyword.Null;
+        shadow.style.scale = StyleKeyword.Null;
+    }
+
+    /// <summary>A tap during an unlock: everything jumps to how it ends.</summary>
+    public void SkipUnlock()
+    {
+        if (!IsBusy)
+            return;
+        CancelMotions();
+        RefreshView();
+        Camera.Jump(FocusPoint(), Progress.IsComplete ? StoryMapCamera.MinZoom : Camera.Zoom);
+    }
+
+    /// <summary>
+    /// Where the camera rests: the current stage, nudged a quarter of the way towards the next one so the way
+    /// ahead is in view. A finished map rests on its middle (and is shown whole).
+    /// </summary>
+    public Vector2 FocusPoint()
+    {
+        var current = Progress.CurrentIndex;
+        if (current < 0)
+            return new Vector2(0.5f, 0.5f);
+        var here = Map.stages[current].position;
+        return current + 1 < Map.stages.Count ? Vector2.Lerp(here, Map.stages[current + 1].position, 0.25f) : here;
+    }
+
+    // The map opens on the newest stage at the focus zoom, or whole when it is finished.
+    void FrameCurrentStage()
+    {
+        Camera.Jump(FocusPoint(), Progress.IsComplete ? StoryMapCamera.MinZoom : StoryMapCamera.FocusZoom);
+        ApplyZoom(Camera.Zoom);
+    }
+
+    /// <summary>How much bigger icons and roads are drawn at a zoom: less than the map itself, so a close view still fits a few stages.</summary>
+    public static float IconScale(float zoom) => Mathf.Sqrt(zoom);
+
+    void ApplyZoom(float zoom)
+    {
+        var scale = IconScale(zoom);
+        foreach (var node in m_Nodes)
+            node.style.scale = new Scale(new Vector2(scale, scale));
+        foreach (var line in m_Lines)
+            line.WidthScale = scale;
+        if (m_Background != null)
+            m_Background.StrokeScale = zoom;
     }
 
     /// <summary>Shows the progress as it is now, with no motion.</summary>
@@ -356,5 +549,9 @@ public sealed class StoryMapScreenController : MonoBehaviour
         Root?.Query(className: HiddenClass).ForEach(e => e.RemoveFromClassList(HiddenClass));
         Root?.Query(className: "story-node--stamp").ForEach(e => e.RemoveFromClassList("story-node--stamp"));
         m_Complete?.RemoveFromClassList("story-complete--hidden");
+        foreach (var node in m_Nodes)
+            ClearDrop(node);
+        Root?.Query(className: "story-node--ring-start").ForEach(e => e.RemoveFromClassList("story-node--ring-start"));
+        Camera?.Stop();
     }
 }

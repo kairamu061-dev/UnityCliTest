@@ -41,6 +41,11 @@ public partial class StoryPathLine : VisualElement
     [UxmlAttribute] public Color LineColor { get; set; } = new Color(0.98f, 0.82f, 0.42f);
     [UxmlAttribute] public float LineWidth { get; set; } = 6f;
 
+    float m_WidthScale = 1f;
+    /// <summary>Scales the line width and the dashes: the story map makes roads thicker as it zooms in.</summary>
+    public float WidthScale { get => m_WidthScale; set { if (Mathf.Approximately(value, m_WidthScale)) return; m_WidthScale = value; MarkDirtyRepaint(); } }
+    float Width => LineWidth * m_WidthScale;
+
     /// <summary>0 = nothing drawn, 1 = the whole road.</summary>
     public float Progress
     {
@@ -74,17 +79,19 @@ public partial class StoryPathLine : VisualElement
         var drawn = m_Progress * m_Lengths[m_Lengths.Count - 1];
         var painter = context.painter2D;
         painter.lineCap = LineCap.Round;
-        painter.lineJoin = LineJoin.Round;
+        // Miter, not round: the curve turns very little between samples, and round joins left pinholes at some
+        // of them (one-pixel cracks where the join fan met the segments), easy to see once the map zooms in.
+        painter.lineJoin = LineJoin.Miter;
 
         // A soft glow under a bright core line, then a dot at the growing tip.
-        StrokeTo(painter, drawn, LineWidth * 3f, new Color(LineColor.r, LineColor.g, LineColor.b, 0.18f));
-        StrokeTo(painter, drawn, LineWidth, LineColor);
+        StrokeTo(painter, drawn, Width * 3f, new Color(LineColor.r, LineColor.g, LineColor.b, 0.18f));
+        StrokeTo(painter, drawn, Width, LineColor);
         if (m_Progress < 1f)
         {
             var tip = PointAt(drawn);
             painter.fillColor = Color.white;
             painter.BeginPath();
-            painter.Arc(tip, LineWidth * 1.2f, 0f, 360f);
+            painter.Arc(tip, Width * 1.2f, 0f, 360f);
             painter.Fill();
         }
     }
@@ -100,32 +107,50 @@ public partial class StoryPathLine : VisualElement
         }
         else
         {
-            for (var start = 0f; start < length; start += DashLength + DashGap)
-                AddRange(painter, start, Mathf.Min(start + DashLength, length));
+            for (var start = 0f; start < length; start += (DashLength + DashGap) * m_WidthScale)
+                AddRange(painter, start, Mathf.Min(start + DashLength * m_WidthScale, length));
         }
         painter.Stroke();
     }
 
-    // Adds the part of the curve between two lengths along it as one sub-path.
+    // Adds the part of the curve between two lengths along it as one sub-path: the same quadratic curve cut at two
+    // parameters, drawn with one QuadraticCurveTo whose control point comes from the curve's blossom.
+    // (Drawing the 48 samples as LineTo segments left one-pixel holes at some joints, easy to see once zoomed in.)
     void AddRange(Painter2D painter, float from, float to)
     {
-        painter.MoveTo(PointAt(from));
-        for (var i = 1; i < m_Points.Count; i++)
-        {
-            if (m_Lengths[i] <= from)
-                continue;
-            if (m_Lengths[i] >= to)
-                break;
-            painter.LineTo(m_Points[i]);
-        }
-        painter.LineTo(PointAt(to));
+        var t0 = ParameterAt(from);
+        var t1 = ParameterAt(to);
+        painter.MoveTo(Blossom(t0, t0));
+        painter.QuadraticCurveTo(Blossom(t0, t1), Blossom(t1, t1));
     }
+
+    Vector2 Blossom(float s, float t) =>
+        (1f - s) * (1f - t) * m_A + ((1f - s) * t + s * (1f - t)) * m_Control + s * t * m_B;
+
+    // The curve parameter (0–1) at a length along the curve, from the samples.
+    float ParameterAt(float length)
+    {
+        for (var i = 1; i < m_Lengths.Count; i++)
+        {
+            if (m_Lengths[i] < length)
+                continue;
+            var span = m_Lengths[i] - m_Lengths[i - 1];
+            var u = span > 0f ? (length - m_Lengths[i - 1]) / span : 0f;
+            return (i - 1 + u) / Samples;
+        }
+        return 1f;
+    }
+
+    Vector2 m_A, m_B, m_Control;
 
     void BuildCurve(Rect rect)
     {
         var a = new Vector2(rect.x + From.x * rect.width, rect.y + From.y * rect.height);
         var b = new Vector2(rect.x + To.x * rect.width, rect.y + To.y * rect.height);
         var control = ControlPoint(a, b, Bend);
+        m_A = a;
+        m_B = b;
+        m_Control = control;
         m_Points.Clear();
         m_Lengths.Clear();
         for (var i = 0; i <= Samples; i++)
@@ -136,6 +161,23 @@ public partial class StoryPathLine : VisualElement
             m_Lengths.Add(i == 0 ? 0f : m_Lengths[i - 1] + Vector2.Distance(m_Points[i - 1], point));
             m_Points.Add(point);
         }
+    }
+
+    /// <summary>The curve's length between two points in any space (for the time a road takes to grow).</summary>
+    public static float CurveLength(Vector2 a, Vector2 b, float bend)
+    {
+        var control = ControlPoint(a, b, bend);
+        var length = 0f;
+        var previous = a;
+        for (var i = 1; i <= Samples; i++)
+        {
+            var t = i / (float)Samples;
+            var u = 1f - t;
+            var point = u * u * a + 2f * u * t * control + t * t * b;
+            length += Vector2.Distance(previous, point);
+            previous = point;
+        }
+        return length;
     }
 
     /// <summary>The curve's control point, in the same space as the ends.</summary>

@@ -19,6 +19,10 @@ public partial class StoryMapBackground : VisualElement
         generateVisualContent += Draw;
     }
 
+    float m_StrokeScale = 1f;
+    /// <summary>Scales the fixed-width strokes (coast, rivers): the story map widens them as it zooms in, like the land.</summary>
+    public float StrokeScale { get => m_StrokeScale; set { if (Mathf.Approximately(value, m_StrokeScale)) return; m_StrokeScale = value; MarkDirtyRepaint(); } }
+
     public StoryMapAsset Map
     {
         get => m_Map;
@@ -59,13 +63,13 @@ public partial class StoryMapBackground : VisualElement
                     // Shallow water around the coast, the land, then a light coastline.
                     SmoothShape(p, layer, At);
                     p.strokeColor = new Color(0.45f, 0.75f, 0.85f, 0.10f);
-                    p.lineWidth = 28f;
+                    p.lineWidth = 28f * m_StrokeScale;
                     p.Stroke();
                     SmoothShape(p, layer, At);
                     p.fillColor = layer.color;
                     p.Fill();
                     p.strokeColor = Color.Lerp(layer.color, Color.white, 0.45f) * new Color(1f, 1f, 1f, 0.6f);
-                    p.lineWidth = 2.5f;
+                    p.lineWidth = 2.5f * m_StrokeScale;
                     p.Stroke();
                     break;
                 case StoryTerrainKind.Area:
@@ -79,7 +83,7 @@ public partial class StoryMapBackground : VisualElement
                     if (layer.points.Count < 2)
                         break;
                     p.strokeColor = layer.color;
-                    p.lineWidth = layer.size;
+                    p.lineWidth = layer.size * m_StrokeScale;
                     SmoothLine(p, layer, At);
                     p.Stroke();
                     break;
