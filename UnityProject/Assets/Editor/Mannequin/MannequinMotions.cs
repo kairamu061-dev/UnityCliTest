@@ -11,14 +11,20 @@ public static class MannequinMotions
 
     static float Smooth(float t) => t <= 0f ? 0f : t >= 1f ? 1f : t * t * (3f - 2f * t);
 
-    /// <summary>Standing at rest: arms down at the sides with soft elbows.</summary>
-    public static MannequinPose Standing()
+    /// <summary>Arms down at the sides with soft elbows; the legs as in the T-pose.</summary>
+    public static MannequinPose StandingUpper()
     {
         return new MannequinPose()
             .Both("UpperArm", 0, 0, 78)
             .Both("UpperArm", -4, 0, 0)
             .Both("LowerArm", 0, 12, 0)
-            .Both("Hand", 0, 0, 4)
+            .Both("Hand", 0, 0, 4);
+    }
+
+    /// <summary>Standing at rest: arms down at the sides with soft elbows.</summary>
+    public static MannequinPose Standing()
+    {
+        return StandingUpper()
             .Both("UpperLeg", 0, 0, -2)
             .Both("Foot", 0, 0, 2);
     }
@@ -40,31 +46,67 @@ public static class MannequinMotions
         return p;
     }
 
-    public const float WalkLength = 1.1f;
+    public const float WalkLength = 1.0f;
+    /// <summary>The share of the cycle each foot is on the floor (both are, around each step).</summary>
+    public const float Stance = 0.6f;
+    /// <summary>How far in front of and behind the hip a foot is planted and lifted (m).</summary>
+    public const float HalfStride = 0.3f;
+    /// <summary>Over the ground: a planted foot slides back under the hips at this speed, so the body goes forward at it.</summary>
+    public const float WalkSpeed = 2f * HalfStride / (Stance * WalkLength);
+    const float Thigh = 0.41f, Shin = 0.405f, AnkleHeight = 0.085f, StepLift = 0.07f, ReachLimit = 0.81f; // legs are 0.815: about 12 degrees of knee left when planted
 
+    /// <summary>
+    /// The walk is built from where the feet go: a planted foot moves straight back under the hip at a steady speed,
+    /// a lifted one swings forward over a low arc; each leg's hip and knee angles then come from the foot's place
+    /// (two-bone IK), and the ankle keeps the foot flat. So moving the body forward at <see cref="WalkSpeed"/>
+    /// leaves a planted foot where it is.
+    /// </summary>
     public static MannequinPose Walk(float t)
     {
-        var phase = t / WalkLength * Tau;
-        var p = Standing();
-        p.Rotate("Spine", 4f, 0, 0);
-        p.Rotate("Hips", 0, 6f * Mathf.Sin(phase), 0);
-        p.Rotate("UpperChest", 0, -9f * Mathf.Sin(phase), 0);
-        p.Rotate("Head", -3f, 3f * Mathf.Sin(phase), 0);
-        foreach (var (side, offset) in new[] { ("Left", 0f), ("Right", Mathf.PI) })
+        var phase = Mathf.Repeat(t / WalkLength, 1f);
+        var p = StandingUpper();
+        // Where each foot is: planted ones slide back steadily, lifted ones swing forward over a low arc.
+        var feet = new (float z, float y, float toesUp)[2];
+        for (var f = 0; f < 2; f++)
         {
-            var s = Mathf.Sin(phase + offset);
-            var c = Mathf.Cos(phase + offset);
-            var thigh = -26f * s; // forward is negative
-            var knee = 6f + 55f * Mathf.Pow(Mathf.Max(0f, c), 1.6f);
-            var ankle = -(thigh + knee) - 14f * s + 4f;
+            var u = Mathf.Repeat(phase + f * 0.5f, 1f);
+            if (u < Stance)
+                feet[f] = (HalfStride * (1f - 2f * u / Stance), 0f, 0f);
+            else
+            {
+                var s = (u - Stance) / (1f - Stance);
+                feet[f] = (-HalfStride + 2f * HalfStride * Smooth(s), StepLift * Mathf.Sin(Mathf.PI * s), 14f * Mathf.Sin(Mathf.PI * s));
+            }
+        }
+        // The hip joint rides as high as both legs allow with a little bend left: it rises over a planted foot and dips
+        // as the legs spread (the body vaults over the standing leg).
+        var hipY = float.MaxValue;
+        foreach (var (z, y, _) in feet)
+            hipY = Mathf.Min(hipY, AnkleHeight + y + Mathf.Sqrt(ReachLimit * ReachLimit - z * z));
+        p.HipsOffset = new Vector3(0, hipY + 0.05f - 0.95f, 0);
+        p.Rotate("Spine", 4f, 0, 0);
+        p.Rotate("UpperChest", 0, 7f * Mathf.Cos(phase * Tau), 0);
+        p.Rotate("Head", -3f, -4f * Mathf.Cos(phase * Tau), 0);
+        for (var f = 0; f < 2; f++)
+        {
+            var side = f == 0 ? "Left" : "Right";
+            var offset = f * 0.5f;
+            var (z, y, toesUp) = feet[f];
+            // The ankle's place from the hip joint, and the leg that reaches it with the knee in front.
+            var dz = z;
+            var dy = AnkleHeight + y - hipY;
+            var reach = Mathf.Min(Mathf.Sqrt(dz * dz + dy * dy), Thigh + Shin - 0.002f);
+            var bend = 180f - Mathf.Acos(Mathf.Clamp((Thigh * Thigh + Shin * Shin - reach * reach) / (2f * Thigh * Shin), -1f, 1f)) * Mathf.Rad2Deg;
+            var toFoot = Mathf.Atan2(dz, -dy) * Mathf.Rad2Deg;
+            var kneeOut = Mathf.Acos(Mathf.Clamp((Thigh * Thigh + reach * reach - Shin * Shin) / (2f * Thigh * reach), -1f, 1f)) * Mathf.Rad2Deg;
+            var thigh = -(toFoot + kneeOut); // forward is negative
             p.Rotate(side + "UpperLeg", thigh, 0, 0);
-            p.Rotate(side + "LowerLeg", knee, 0, 0);
-            p.Rotate(side + "Foot", ankle, 0, 0);
-            p.Rotate(side + "Toes", Mathf.Max(0f, -s) * -18f, 0, 0);
+            p.Rotate(side + "LowerLeg", bend, 0, 0);
+            p.Rotate(side + "Foot", -(thigh + bend) - toesUp, 0, 0);
             // The arm on this side swings with the other leg.
-            var arm = 18f * s;
-            p.Rotate(side + "UpperArm", arm, 0, 0);
-            p.Rotate(side + "LowerArm", 0, (side == "Left" ? 1 : -1) * (8f + 10f * Mathf.Max(0f, -s)), 0);
+            var swing = Mathf.Cos((phase + offset) * Tau);
+            p.Rotate(side + "UpperArm", 16f * swing, 0, 0);
+            p.Rotate(side + "LowerArm", 0, (side == "Left" ? 1 : -1) * (10f + 8f * Mathf.Max(0f, -swing)), 0);
         }
         return p;
     }

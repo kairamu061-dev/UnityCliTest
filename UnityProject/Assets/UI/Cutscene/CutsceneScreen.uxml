@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="Cutscene.uss" />
+    <ui:VisualElement name="screen" class="app-root cs-screen" picking-mode="Ignore">
+        <!-- Letterbox bars: the film frame. -->
+        <ui:VisualElement name="cs-bar-top" class="cs-bar cs-bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="cs-bar-bottom" class="cs-bar cs-bar--bottom" picking-mode="Ignore" />
+        <ui:VisualElement name="cs-place" class="cs-place" picking-mode="Ignore">
+            <ui:Label name="cs-place-text" class="cs-place__text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="cs-caption" class="cs-caption" picking-mode="Ignore">
+            <ui:Label name="cs-speaker" class="cs-caption__speaker" picking-mode="Ignore" />
+            <ui:Label name="cs-text" class="cs-caption__text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="cs-fade" class="cs-fade" picking-mode="Ignore" />
+        <ui:Label name="cs-title" class="cs-title" picking-mode="Ignore" />
+        <ui:VisualElement name="cs-progress" class="cs-progress" picking-mode="Ignore">
+            <ui:VisualElement name="cs-progress-fill" class="cs-progress__fill" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="cs-tools">
+            <ui:Button name="cs-skip" text="スキップ" class="cs-tool" />
+            <ui:Button name="back-button" text="戻る" class="cs-tool" />
+        </ui:VisualElement>
+        <ui:Button name="cs-replay" text="もう一度見る" class="cs-replay" />
+    </ui:VisualElement>
+</ui:UXML>

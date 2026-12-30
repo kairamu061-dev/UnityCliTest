@@ -109,16 +109,16 @@ public class MannequinAssetTests
     public void Motions_MoveTheirBones_ThroughTheAnimator()
     {
         // Walk: each thigh swings forwards and back, the other way from its arm.
-        // The knee in front of or behind the hips (the model faces +Z).
-        Sample("Walk", MannequinMotions.WalkLength * 0.25f);
-        var leftKneeA = Bone("LeftLowerLeg").position.z - Bone("LeftUpperLeg").position.z;
+        // The foot in front of or behind the hip (the model faces +Z): the left foot lands in front at the start.
+        Sample("Walk", 0f);
+        var leftKneeA = Bone("LeftFoot").position.z - Bone("LeftUpperLeg").position.z;
         var leftHandA = Bone("LeftHand").position.z - Bone("LeftUpperArm").position.z;
-        Sample("Walk", MannequinMotions.WalkLength * 0.75f);
-        var leftKneeB = Bone("LeftLowerLeg").position.z - Bone("LeftUpperLeg").position.z;
+        Sample("Walk", MannequinMotions.WalkLength * 0.55f);
+        var leftKneeB = Bone("LeftFoot").position.z - Bone("LeftUpperLeg").position.z;
         var leftHandB = Bone("LeftHand").position.z - Bone("LeftUpperArm").position.z;
-        Debug.Log($"[Mannequin check] walk: left knee z {leftKneeA:0.00} -> {leftKneeB:0.00}, left hand z {leftHandA:0.00} -> {leftHandB:0.00}");
-        Assert.That(leftKneeA, Is.GreaterThan(0.1f), "left leg forward at a quarter");
-        Assert.That(leftKneeB, Is.LessThan(-0.1f), "and back at three quarters");
+        Debug.Log($"[Mannequin check] walk: left foot z {leftKneeA:0.00} -> {leftKneeB:0.00}, left hand z {leftHandA:0.00} -> {leftHandB:0.00}");
+        Assert.That(leftKneeA, Is.GreaterThan(0.2f), "left foot forward as it lands");
+        Assert.That(leftKneeB, Is.LessThan(-0.2f), "and behind as it lifts");
         Assert.That(Mathf.Sign(leftHandA), Is.Not.EqualTo(Mathf.Sign(leftKneeA)), "the arm swings against the leg");
 
         // Wave: the right hand above the head; the left stays down.

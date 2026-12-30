@@ -23,7 +23,7 @@ public static class MannequinBuilder
     public static readonly (string name, float length, bool loop, Func<float, MannequinPose> pose)[] Motions =
     {
         ("Idle", 4f, true, MannequinMotions.Idle),
-        ("Walk", 1.1f, true, MannequinMotions.Walk),
+        ("Walk", MannequinMotions.WalkLength, true, MannequinMotions.Walk),
         ("Wave", 2.6f, false, MannequinMotions.Wave),
         ("Bow", 2.4f, false, MannequinMotions.Bow),
         ("Jump", 1.5f, false, MannequinMotions.Jump),
@@ -171,6 +171,42 @@ public static class MannequinBuilder
     }
 
     static readonly int[] SoleBones = { MannequinModel.BoneIndex("LeftFoot"), MannequinModel.BoneIndex("RightFoot"), MannequinModel.BoneIndex("LeftToes"), MannequinModel.BoneIndex("RightToes") };
+
+    /// <summary>
+    /// How fast the walk moves over the ground (m/s): the planted foot slides backwards under the in-place body at
+    /// this speed, so moving the body forwards at it keeps that foot still.
+    /// </summary>
+    public static float MeasureWalkSpeed()
+    {
+        var rig = CreateRig(out var bones);
+        try
+        {
+            const int frames = 66;
+            var dt = MannequinMotions.WalkLength / frames;
+            var speeds = new List<float>();
+            int[] feet = { MannequinModel.BoneIndex("LeftFoot"), MannequinModel.BoneIndex("RightFoot") };
+            var previous = new Vector3[2];
+            var planted = -1;
+            for (var f = 0; f <= frames; f++)
+            {
+                Apply(bones, MannequinMotions.Walk(f * dt));
+                bones[0].localPosition += Vector3.down * SoleHeight(bones);
+                var now = new[] { bones[feet[0]].position, bones[feet[1]].position };
+                // The planted foot is the lower one.
+                var lower = now[0].y < now[1].y ? 0 : 1;
+                if (f > 0 && lower == planted)
+                    speeds.Add(-(now[lower].z - previous[lower].z) / dt);
+                planted = lower;
+                previous = now;
+            }
+            speeds.Sort();
+            return speeds[speeds.Count / 2]; // the median ignores the frames where the feet swap
+        }
+        finally
+        {
+            Object.DestroyImmediate(rig);
+        }
+    }
 
     /// <summary>The lowest point of the soles, for a pose already on the rig.</summary>
     public static float SoleHeight(Transform[] bones)

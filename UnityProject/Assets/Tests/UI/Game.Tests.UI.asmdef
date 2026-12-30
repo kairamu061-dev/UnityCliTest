@@ -1,6 +1,6 @@
 {
     "name": "Game.Tests.UI",
-    "references": ["Game", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.UI.TestFramework.Runtime", "Unity.InputSystem"],
+    "references": ["Game", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Unity.UI.TestFramework.Runtime", "Unity.InputSystem", "Unity.Timeline"],
     "includePlatforms": [],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

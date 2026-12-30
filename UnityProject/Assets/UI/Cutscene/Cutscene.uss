@@ -1,0 +1,130 @@
+.app-root.cs-screen {
+    background-color: rgba(0, 0, 0, 0);
+    padding: 0;
+}
+
+.cs-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 11%;
+    background-color: rgb(0, 0, 0);
+}
+
+.cs-bar--top {
+    top: 0;
+}
+
+.cs-bar--bottom {
+    bottom: 0;
+}
+
+.cs-place {
+    position: absolute;
+    left: 64px;
+    top: 15%;
+    padding: 10px 26px 10px 20px;
+    border-left-width: 4px;
+    border-color: rgb(255, 213, 74);
+    background-color: rgba(10, 12, 18, 0.55);
+}
+
+.cs-place__text {
+    font-size: 34px;
+    color: rgb(255, 255, 255);
+    letter-spacing: 6px;
+}
+
+.cs-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 13%;
+    align-items: center;
+}
+
+.cs-caption__speaker {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(255, 213, 74);
+    margin-bottom: 4px;
+}
+
+.cs-caption__text {
+    font-size: 40px;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(0, 0, 0, 0.8);
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
+.cs-fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+}
+
+.cs-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 42%;
+    -unity-text-align: middle-center;
+    font-size: 64px;
+    letter-spacing: 16px;
+    color: rgb(255, 255, 255);
+}
+
+.cs-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cs-progress__fill {
+    height: 100%;
+    width: 0;
+    background-color: rgba(255, 213, 74, 0.8);
+}
+
+.cs-tools {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    flex-direction: row;
+}
+
+.app-root .cs-tool {
+    margin-left: 8px;
+    padding: 6px 18px;
+    font-size: var(--font-body);
+    color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+}
+
+.app-root .cs-replay {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    translate: -50% 0;
+    padding: 12px 36px;
+    font-size: var(--font-label);
+    color: var(--color-accent-text);
+    background-color: rgb(255, 213, 74);
+    border-width: 0;
+    border-radius: 24px;
+    display: none;
+}
+
+.app-root .cs-replay.is-shown {
+    display: flex;
+}

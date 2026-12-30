@@ -32,5 +32,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Verification/Mannequin.unity
     guid: e981dfd70f14a8742b0ca9933063f2e5
+  - enabled: 1
+    path: Assets/Scenes/Verification/Cutscene.unity
+    guid: 50dbbaf7c0888d34f95f0e2df51d837c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}
