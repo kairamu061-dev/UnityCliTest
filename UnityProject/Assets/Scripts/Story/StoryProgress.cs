@@ -24,6 +24,15 @@ public sealed class StoryChapter
         Lines = lines;
     }
 
+    public StoryChapter(string title, Vector2 mapPosition, string sceneName, params StoryLine[] lines) : this(title, mapPosition, lines)
+    {
+        SceneName = sceneName;
+    }
+
+    /// <summary>The scene this stage plays (an adventure, a cutscene); empty when its lines are read on the map.</summary>
+    public string SceneName { get; } = "";
+    public bool PlaysScene => !string.IsNullOrEmpty(SceneName);
+
     public string Title { get; }
     /// <summary>Where the icon sits on the map, 0–1 from the top-left corner.</summary>
     public Vector2 MapPosition { get; }
@@ -68,6 +77,9 @@ public sealed class StoryProgress
         Changed?.Invoke();
         return true;
     }
+
+    /// <summary>Puts back a saved count (no event: nothing changed for the player).</summary>
+    public void Restore(int clearedCount) => ClearedCount = Mathf.Clamp(clearedCount, 0, m_Chapters.Count);
 
     public void Reset()
     {

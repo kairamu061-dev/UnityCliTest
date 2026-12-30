@@ -17,6 +17,26 @@ public class StoryMapTest : RuntimeUITestFixture
 
     Camera m_Camera;
     StoryMapScreenController m_Screen;
+    readonly List<string> m_Loaded = new List<string>();
+
+    [SetUp]
+    public void SetUpSession()
+    {
+        // Progress lives in StorySession for the whole run: start each test from nothing, and load no scenes.
+        StorySession.Reset();
+        m_Loaded.Clear();
+        SceneNavigator.LoadOverride = m_Loaded.Add;
+    }
+
+    [TearDown]
+    public void TearDownSession()
+    {
+        // Drop a return scene a test left, into the override (so nothing loads), before the override goes.
+        if (SceneNavigator.HasReturn)
+            SceneNavigator.Back();
+        SceneNavigator.LoadOverride = null;
+        StorySession.Reset();
+    }
 
     [UnityTest]
     public IEnumerator PlayThroughTheStory()
@@ -349,9 +369,30 @@ public class StoryMapTest : RuntimeUITestFixture
     {
         simulate.Click(m_Screen.NodeButton(index));
         Step(16);
-        Assert.That(m_Screen.Reader.IsOpen, Is.True, $"stage {index + 1} opens");
-        simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
-        Step(16);
+        var stage = m_Screen.Map.stages[index];
+        if (stage.PlaysScene)
+        {
+            // A stage with a scene opens it (to come back to the map) instead of the reader; played to the end and
+            // back, the map clears the stage and plays the unlock, as after reading.
+            Assert.That(m_Screen.Reader.IsOpen, Is.False, $"stage {index + 1} opens its scene, not the reader");
+            Assert.That(m_Loaded.LastOrDefault(), Is.EqualTo(stage.sceneName));
+            Assert.That(SceneNavigator.HasReturn, Is.True);
+            Assert.That(StorySession.Playing, Is.EqualTo((m_Screen.Map.name, index)));
+            Assert.That(m_Screen.Progress.ClearedCount, Is.EqualTo(index), "not cleared while its scene plays");
+            Assert.That(m_Screen.Node(index).Q(className: "story-node__scene"), Is.Not.Null, "it has the play badge");
+            SceneNavigator.Finish();
+            Assert.That(m_Screen.ResumeAfterScene(), Is.True);
+            Assert.That(m_Screen.IsBusy, Is.True, "the map waits a moment first");
+            Step(StoryMapScreenController.ReturnDelayMs + 16);
+            Step(16);
+        }
+        else
+        {
+            Assert.That(m_Screen.Reader.IsOpen, Is.True, $"stage {index + 1} opens");
+            Assert.That(m_Screen.Node(index).Q(className: "story-node__scene"), Is.Null);
+            simulate.Click(rootVisualElement.Q<Button>("reader-skip"));
+            Step(16);
+        }
         for (var i = 0; i < 80 && m_Screen.IsBusy; i++)
             Step(50);
         Assert.That(m_Screen.IsBusy, Is.False, $"stage {index + 1}'s unlock ends");

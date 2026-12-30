@@ -16,7 +16,8 @@ public sealed class CutsceneScreen : MonoBehaviour, ICutsceneScreen
     int m_UIVersion = -1;
     VisualElement m_Root, m_Caption, m_Place, m_Fade, m_Progress;
     Label m_Speaker, m_Text, m_PlaceText, m_Title;
-    Button m_Replay, m_Skip;
+    Button m_Replay, m_Skip, m_Finish;
+    VisualElement m_EndButtons;
     float m_StartIn;
 
     public PlayableDirector Director => director;
@@ -66,8 +67,13 @@ public sealed class CutsceneScreen : MonoBehaviour, ICutsceneScreen
         m_Title = root.Q<Label>("cs-title");
         m_Replay = root.Q<Button>("cs-replay");
         m_Skip = root.Q<Button>("cs-skip");
+        m_Finish = root.Q<Button>("cs-finish");
+        m_EndButtons = root.Q("cs-end-buttons");
         m_Replay.clicked += Replay;
         m_Skip.clicked += Skip;
+        // Opened from the story map as a stage: マップに戻る clears it there.
+        m_Finish.clicked += SceneNavigator.Finish;
+        m_EndButtons.EnableInClassList("is-from-map", SceneNavigator.HasReturn);
         Show();
     }
 
@@ -155,7 +161,7 @@ public sealed class CutsceneScreen : MonoBehaviour, ICutsceneScreen
         if (title)
             m_Title.text = CaptionText;
         m_Fade.style.opacity = Fade;
-        m_Replay.EnableInClassList("is-shown", IsFinished);
+        m_EndButtons.EnableInClassList("is-shown", IsFinished);
         m_Skip.SetEnabled(!IsFinished);
     }
 }

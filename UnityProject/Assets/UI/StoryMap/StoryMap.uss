@@ -165,6 +165,24 @@
     padding: 0;
 }
 
+/* A stage that plays a scene (an adventure, a cutscene): a small play badge on the icon. */
+.story-node__scene {
+    position: absolute;
+    right: -6px;
+    top: -6px;
+    width: 30px;
+    height: 30px;
+    padding: 0 0 0 3px;
+    margin: 0;
+    border-radius: 15px;
+    border-width: 2px;
+    border-color: #1a1400;
+    background-color: #f4cf6a;
+    color: #1a1400;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
 .app-root .story-node--cleared .story-node__button {
     border-color: #a9946a;
     background-color: #2c3330;

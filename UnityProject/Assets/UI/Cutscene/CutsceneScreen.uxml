@@ -22,6 +22,9 @@
             <ui:Button name="cs-skip" text="スキップ" class="cs-tool" />
             <ui:Button name="back-button" text="戻る" class="cs-tool" />
         </ui:VisualElement>
-        <ui:Button name="cs-replay" text="もう一度見る" class="cs-replay" />
+        <ui:VisualElement name="cs-end-buttons" class="cs-end-buttons">
+            <ui:Button name="cs-finish" text="マップに戻る" class="cs-end-button cs-end-button--finish" />
+            <ui:Button name="cs-replay" text="もう一度見る" class="cs-end-button" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

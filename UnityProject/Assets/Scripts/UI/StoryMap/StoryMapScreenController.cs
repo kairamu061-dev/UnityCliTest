@@ -29,6 +29,8 @@ public sealed class StoryMapScreenController : MonoBehaviour
     /// <summary>How high above its place a new icon starts falling, in icon pixels.</summary>
     public const float DropHeight = 360f;
     public const long PulseMs = 900;
+    /// <summary>Back from a stage's scene: how long the map shows before the stage is cleared and the unlock starts.</summary>
+    public const long ReturnDelayMs = 400;
 
     const string HiddenClass = "story-node--hidden";
     const string DroppingClass = "story-node--dropping";
@@ -78,11 +80,20 @@ public sealed class StoryMapScreenController : MonoBehaviour
     public StoryPathLine Line(int index) => m_Lines[index];
     public int NodeCount => m_Nodes.Count;
 
-    /// <summary>Each map keeps its own progress for as long as the screen lives (memory only).</summary>
+    /// <summary>
+    /// Each map keeps its own progress while the game runs (memory only, in <see cref="StorySession"/>), so it is
+    /// still there after a stage's scene, or after going back to the home screen.
+    /// </summary>
     public StoryProgress ProgressOf(int mapIndex)
     {
         while (m_Progress.Count < maps.Count)
-            m_Progress.Add(new StoryProgress(maps[m_Progress.Count].CreateChapters()));
+        {
+            var key = maps[m_Progress.Count].name;
+            var progress = new StoryProgress(maps[m_Progress.Count].CreateChapters());
+            progress.Restore(StorySession.ClearedOf(key));
+            progress.Changed += () => StorySession.SetCleared(key, progress.ClearedCount);
+            m_Progress.Add(progress);
+        }
         return m_Progress[mapIndex];
     }
 
@@ -102,6 +113,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
             maps = new List<StoryMapAsset>(catalog.Maps);
         // An empty entry in the list (a deleted asset, say) is skipped rather than breaking the screen.
         maps.RemoveAll(m => m == null);
+        MapIndex = Mathf.Clamp(StorySession.MapIndex, 0, Mathf.Max(0, maps.Count - 1));
         m_PanelRenderer = GetComponent<PanelRenderer>();
         m_PanelRenderer.RegisterUIReloadCallback(OnUIReload);
     }
@@ -142,6 +154,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
                 node.ToggleInClassList("story-node--pulse-out");
         }).Every(PulseMs);
         ShowMap(MapIndex);
+        ResumeAfterScene();
     }
 
     void Detach()
@@ -189,7 +202,41 @@ public sealed class StoryMapScreenController : MonoBehaviour
     {
         if (IsBusy || Reader == null || Reader.IsOpen || Progress.StateOf(index) == StoryStageState.Locked)
             return false;
-        Reader.Open(index, Progress.Chapters[index], () => OnStoryFinished(index));
+        var chapter = Progress.Chapters[index];
+        if (chapter.PlaysScene)
+        {
+            // The stage is a scene of its own: open it, to come back here. Played to the end, it clears the stage.
+            StorySession.Playing = (Map.name, index);
+            SceneNavigator.OpenFrom(chapter.SceneName, gameObject.scene.name);
+            return true;
+        }
+        Reader.Open(index, chapter, () => OnStoryFinished(index));
+        return true;
+    }
+
+    /// <summary>
+    /// Back from a stage's scene (called when the screen is built): its map is shown, and if the scene was played to
+    /// the end, the stage is cleared and the unlock plays after a moment, as after reading. True when that happens.
+    /// </summary>
+    public bool ResumeAfterScene()
+    {
+        if (!(StorySession.Playing is (string mapName, int stage)))
+            return false;
+        StorySession.Playing = null;
+        var finished = SceneNavigator.TakeReturnedFinished();
+        var mapIndex = maps.FindIndex(m => m.name == mapName);
+        if (mapIndex < 0 || Root == null)
+            return false;
+        if (mapIndex != MapIndex)
+            ShowMap(mapIndex);
+        if (!finished)
+            return false;
+        IsBusy = true;
+        Track(Root.schedule.Execute(() =>
+        {
+            IsBusy = false;
+            OnStoryFinished(stage);
+        }).StartingIn(ReturnDelayMs));
         return true;
     }
 
@@ -210,6 +257,7 @@ public sealed class StoryMapScreenController : MonoBehaviour
     void ShowMap(int index)
     {
         MapIndex = index;
+        StorySession.MapIndex = index;
         m_Background.Map = Map;
         m_Title.text = Map.title;
         BuildMap();
@@ -264,6 +312,13 @@ public sealed class StoryMapScreenController : MonoBehaviour
             var number = new Label((i + 1).ToString()) { pickingMode = PickingMode.Ignore };
             number.AddToClassList("story-node__number");
             button.Add(number);
+            if (stages[i].PlaysScene)
+            {
+                // A stage that opens a scene (an adventure, a cutscene) is marked with a play badge.
+                var badge = new Label("▶") { name = "stage-scene-" + i, pickingMode = PickingMode.Ignore };
+                badge.AddToClassList("story-node__scene");
+                button.Add(badge);
+            }
             var clear = new Label("CLEAR") { pickingMode = PickingMode.Ignore };
             clear.AddToClassList("story-node__clear");
             var next = new Label("NEXT") { pickingMode = PickingMode.Ignore };

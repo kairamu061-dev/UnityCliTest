@@ -128,6 +128,9 @@ public sealed class AdvScreenController : MonoBehaviour
         Wire("adv-hide", () => SetUiHidden(true));
         Wire("adv-demo-toggle", () => m_Demo.ToggleInClassList("adv-demo--open"));
         Wire("adv-restart", Restart);
+        // Opened from the story map as a stage: at the end, マップに戻る clears it there.
+        Wire("adv-finish", SceneNavigator.Finish);
+        m_End.EnableInClassList("adv-end--from-map", SceneNavigator.HasReturn);
         BuildDemo();
         Restart();
     }

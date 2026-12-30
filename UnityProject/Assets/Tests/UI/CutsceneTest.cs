@@ -121,7 +121,8 @@ public class CutsceneTest
         Assert.That(screen.CaptionText, Is.EqualTo("おしまい"));
         Assert.That(screen.Fade, Is.EqualTo(1f).Within(0.01f));
         var replay = screen.Root.Q<Button>("cs-replay");
-        Assert.That(replay.ClassListContains("is-shown"), Is.True);
+        Assert.That(screen.Root.Q("cs-end-buttons").ClassListContains("is-shown"), Is.True);
+        Assert.That(screen.Root.Q<Button>("cs-finish").resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no map to go back to from the home screen");
         yield return new WaitForEndOfFrame();
         UiCaptureUtility.Save("Temp/UIStates", "cutscene-end");
         using (var e = NavigationSubmitEvent.GetPooled()) { e.target = replay; replay.SendEvent(e); }
@@ -129,6 +130,6 @@ public class CutsceneTest
         Assert.That(screen.IsFinished, Is.False);
         Assert.That(director.state, Is.EqualTo(PlayState.Playing));
         Assert.That(director.time, Is.InRange(0.1, 1.0));
-        Assert.That(replay.ClassListContains("is-shown"), Is.False);
+        Assert.That(screen.Root.Q("cs-end-buttons").ClassListContains("is-shown"), Is.False);
     }
 }

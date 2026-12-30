@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-/// <summary>Wires a verification screen's back button to the launcher.</summary>
+/// <summary>Wires a verification screen's back button: to the scene it was opened from, else the launcher.</summary>
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class BackToLauncherBinder : MonoBehaviour
 {
@@ -37,6 +37,7 @@ public sealed class BackToLauncherBinder : MonoBehaviour
     void Back()
     {
         if (clickSound) clickSound.Play();
-        SceneNavigator.BackToLauncher();
+        // Back to where this scene was opened from (the story map, for a stage), else the launcher.
+        SceneNavigator.Back();
     }
 }

@@ -369,7 +369,8 @@ public sealed class StoryMapEditorWindow : EditorWindow
             property.isExpanded = true;
             property.FindPropertyRelative("lines").isExpanded = true;
             AddFields(m_StageDetail, $"ステージ {index + 1} の詳細", property,
-                ("title", "名前"), ("position", "位置（0〜1）"), ("routeBend", "道の曲がり具合"), ("routeStyle", "道の種類"), ("lines", "物語"));
+                ("title", "名前"), ("position", "位置（0〜1）"), ("routeBend", "道の曲がり具合"), ("routeStyle", "道の種類"),
+                ("sceneName", "シーン（空ならマップ上で物語を読む。Adventure・Cutscene など）"), ("lines", "物語"));
         }
         m_Canvas.Rebuild();
     }

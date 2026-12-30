@@ -53,7 +53,11 @@ public sealed class StoryStageEntry
     [Tooltip("How far the route from the previous stage bows out, as a share of its length; the sign picks the side.")]
     public float routeBend = 0.15f;
     public StoryRouteStyle routeStyle = StoryRouteStyle.Road;
+    [Tooltip("Empty: the lines are read on the map. Otherwise the scene (in the build) this stage plays, e.g. Adventure or Cutscene; playing it to the end clears the stage.")]
+    public string sceneName = "";
     public List<StoryLineEntry> lines = new List<StoryLineEntry>();
+
+    public bool PlaysScene => !string.IsNullOrEmpty(sceneName);
 }
 
 /// <summary>
@@ -80,7 +84,7 @@ public sealed class StoryMapAsset : ScriptableObject
             var lines = new StoryLine[stage.lines.Count];
             for (var j = 0; j < lines.Length; j++)
                 lines[j] = new StoryLine(stage.lines[j].speaker ?? "", stage.lines[j].text ?? "");
-            chapters[i] = new StoryChapter(stage.title, stage.position, lines);
+            chapters[i] = new StoryChapter(stage.title, stage.position, stage.sceneName ?? "", lines);
         }
         return chapters;
     }

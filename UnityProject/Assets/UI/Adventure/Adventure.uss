@@ -279,3 +279,21 @@
     color: #ffffff;
     margin-bottom: 24px;
 }
+
+.app-root .adv-end__button {
+    margin: 6px 0 0 0;
+    min-width: 220px;
+    -unity-text-align: middle-center;
+}
+
+/* Opened from the story map: マップに戻る comes first and stands out; without a map to go back to it is hidden. */
+.app-root .adv-end__finish {
+    display: none;
+    color: #1a1400;
+    background-color: #f4cf6a;
+    border-color: #f4cf6a;
+}
+
+.app-root .adv-end--from-map .adv-end__finish {
+    display: flex;
+}

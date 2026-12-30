@@ -47,6 +47,7 @@
         <ui:VisualElement name="adv-end" class="adv-end">
             <ui:Label text="おわり" class="adv-end__title" />
             <ui:Button name="adv-restart" text="もう一度" class="adv-tool adv-end__button" />
+            <ui:Button name="adv-finish" text="マップに戻る" class="adv-tool adv-end__button adv-end__finish" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

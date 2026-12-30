@@ -49,7 +49,13 @@ public static class StoryMapValidator
             var name = $"{i + 1}「{stage.title}」";
             if (string.IsNullOrWhiteSpace(stage.title))
                 issues.Add(new StoryMapIssue(i, $"ステージ {i + 1} の名前が空です"));
-            if (stage.lines.Count == 0)
+            if (stage.PlaysScene)
+            {
+                // A stage that plays a scene needs no lines; the scene must be in the build.
+                if (!SceneExists(stage.sceneName))
+                    issues.Add(new StoryMapIssue(i, $"{name} のシーン「{stage.sceneName}」がビルドにありません"));
+            }
+            else if (stage.lines.Count == 0)
                 issues.Add(new StoryMapIssue(i, $"{name} に物語の行がありません"));
             else if (stage.lines.Any(l => string.IsNullOrWhiteSpace(l.text)))
                 issues.Add(new StoryMapIssue(i, $"{name} に空の行があります"));
@@ -70,6 +76,22 @@ public static class StoryMapValidator
             }
         }
         return issues;
+    }
+
+    /// <summary>Whether a scene of that name is in the build (in the Editor, the enabled Build Settings scenes).</summary>
+    public static bool SceneExists(string sceneName)
+    {
+#if UNITY_EDITOR
+        foreach (var scene in UnityEditor.EditorBuildSettings.scenes)
+            if (scene.enabled && System.IO.Path.GetFileNameWithoutExtension(scene.path) == sceneName)
+                return true;
+        return false;
+#else
+        for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings; i++)
+            if (System.IO.Path.GetFileNameWithoutExtension(UnityEngine.SceneManagement.SceneUtility.GetScenePathByBuildIndex(i)) == sceneName)
+                return true;
+        return false;
+#endif
     }
 
     public static bool IsOnLand(StoryMapAsset map, Vector2 point) =>

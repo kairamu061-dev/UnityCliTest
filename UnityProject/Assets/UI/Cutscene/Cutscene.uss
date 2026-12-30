@@ -111,20 +111,39 @@
     border-radius: 16px;
 }
 
-.app-root .cs-replay {
+.cs-end-buttons {
     position: absolute;
-    left: 50%;
+    left: 0;
+    right: 0;
     top: 58%;
-    translate: -50% 0;
-    padding: 12px 36px;
-    font-size: var(--font-label);
-    color: var(--color-accent-text);
-    background-color: rgb(255, 213, 74);
-    border-width: 0;
-    border-radius: 24px;
+    flex-direction: row;
+    justify-content: center;
     display: none;
 }
 
-.app-root .cs-replay.is-shown {
+.cs-end-buttons.is-shown {
+    display: flex;
+}
+
+.app-root .cs-end-button {
+    margin: 0 8px;
+    padding: 12px 36px;
+    font-size: var(--font-label);
+    color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+}
+
+/* マップに戻る only when the cutscene was opened from the story map; then it leads. */
+.app-root .cs-end-button--finish {
+    display: none;
+    color: var(--color-accent-text);
+    background-color: rgb(255, 213, 74);
+    border-color: rgb(255, 213, 74);
+}
+
+.app-root .cs-end-buttons.is-from-map .cs-end-button--finish {
     display: flex;
 }
