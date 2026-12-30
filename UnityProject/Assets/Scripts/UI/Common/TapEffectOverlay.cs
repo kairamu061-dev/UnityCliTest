@@ -104,8 +104,10 @@ public sealed class TapEffectOverlay : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
         if (Touchscreen.current != null)
         {
-            foreach (var touch in Touchscreen.current.touches)
-                Track(touch.touchId.ReadValue(), touch.press.wasPressedThisFrame, touch.press.isPressed, touch.position.ReadValue());
+            // Keyed by the touch slot, not the touch id: ids grow with every new touch, slots are reused.
+            var touches = Touchscreen.current.touches;
+            for (var i = 0; i < touches.Count; i++)
+                Track(i, touches[i].press.wasPressedThisFrame, touches[i].press.isPressed, touches[i].position.ReadValue());
         }
         if (Mouse.current != null)
             Track(MouseKey, Mouse.current.leftButton.wasPressedThisFrame, Mouse.current.leftButton.isPressed, Mouse.current.position.ReadValue());
@@ -132,7 +134,7 @@ public sealed class TapEffectOverlay : MonoBehaviour
     Vector2 ScreenToPanel(Vector2 screen) =>
         RuntimePanelUtils.ScreenToPanel(m_Root.panel, new Vector2(screen.x, Screen.height - screen.y));
 
-    /// <summary>The key of the mouse's trail; touches use their touch id.</summary>
+    /// <summary>The key of the mouse's trail; touches use their slot in Touchscreen.touches (0 and up).</summary>
     public const int MouseKey = -1;
 
     /// <summary>The trail of one pointer, made the first time that pointer goes down.</summary>
