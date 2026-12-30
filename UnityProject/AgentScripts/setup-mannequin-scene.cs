@@ -46,11 +46,12 @@ UnityEngine.RenderSettings.fogColor = cam.backgroundColor; UnityEngine.RenderSet
 
 // Floor: a round stage on a dark floor.
 var floor = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Plane);
-floor.name = "Floor"; floor.transform.localScale = new UnityEngine.Vector3(4, 1, 4);
+// The floor sits 3 cm under the stage: two faces at the same height flicker (z-fighting).
+floor.name = "Floor"; floor.transform.localScale = new UnityEngine.Vector3(4, 1, 4); floor.transform.position = new UnityEngine.Vector3(0, -0.03f, 0);
 floor.GetComponent<UnityEngine.Renderer>().sharedMaterial = Lit("Floor", new UnityEngine.Color(0.16f, 0.17f, 0.21f), 0.2f);
 UnityEngine.Object.DestroyImmediate(floor.GetComponent<UnityEngine.Collider>());
 var stage = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Cylinder);
-stage.name = "Stage"; stage.transform.localScale = new UnityEngine.Vector3(1.6f, 0.01f, 1.6f); stage.transform.position = new UnityEngine.Vector3(0, -0.009f, 0);
+stage.name = "Stage"; stage.transform.localScale = new UnityEngine.Vector3(1.6f, 0.01f, 1.6f); stage.transform.position = new UnityEngine.Vector3(0, -0.01f, 0); // top at y = 0, where the feet are
 stage.GetComponent<UnityEngine.Renderer>().sharedMaterial = Lit("Stage", new UnityEngine.Color(0.3f, 0.33f, 0.4f), 0.45f);
 UnityEngine.Object.DestroyImmediate(stage.GetComponent<UnityEngine.Collider>());
 

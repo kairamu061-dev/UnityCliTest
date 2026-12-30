@@ -61,7 +61,8 @@ GameObject Prim(PrimitiveType type, string name, Vector3 pos, Vector3 scale, Mat
     return g;
 }
 var set = new GameObject("Set").transform;
-Prim(PrimitiveType.Plane, "Ground", Vector3.zero, new Vector3(5, 1, 5), floorMat, set);
+// The ground sits 3 cm under the paving: two faces at the same height flicker (z-fighting).
+Prim(PrimitiveType.Plane, "Ground", new Vector3(0, -0.03f, 0), new Vector3(5, 1, 5), floorMat, set);
 // A plaza: paving in a square, two lamp posts, a bench and low planters.
 Prim(PrimitiveType.Cube, "Paving", new Vector3(0, -0.005f, 1.5f), new Vector3(7f, 0.01f, 9f), propMat, set);
 foreach (var x in new[] { -2.6f, 2.6f })
