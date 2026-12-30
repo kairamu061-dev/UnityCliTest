@@ -81,6 +81,31 @@ public class TapEffectTest
         Assert.That(Vector2.Distance(played[0].Center, expected), Is.LessThan(2f));
         yield return new WaitForSeconds(TapRipple.DurationMs / 1000f + 0.2f);
 
+        // 4b. A flick: held down and moved fast, a trail follows the pointer; it fades soon after the release.
+        var trail = overlay.Trail(TapEffectOverlay.MouseKey);
+        var flickFrom = new Vector2(Screen.width * 0.2f, Screen.height * 0.4f);
+        InputSystem.QueueStateEvent(m_Mouse, new MouseState { position = flickFrom }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+        yield return null;
+        for (var i = 1; i <= 6; i++)
+        {
+            var at = flickFrom + new Vector2(Screen.width * 0.08f * i, Screen.height * 0.03f * i);
+            InputSystem.QueueStateEvent(m_Mouse, new MouseState { position = at }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+            yield return null;
+        }
+        var flickPanel = RuntimePanelUtils.ScreenToPanel(overlay.Root.panel, new Vector2(Screen.width * 0.48f, 0)).x - RuntimePanelUtils.ScreenToPanel(overlay.Root.panel, Vector2.zero).x;
+        Debug.Log($"[UI check] flick: {trail.PointCount} points, trail {trail.Length:0} units for a {flickPanel:0}-unit flick");
+        Assert.That(trail.IsVisible, Is.True, "a trail while the pointer is held and moving");
+        Assert.That(trail.Length, Is.GreaterThan(flickPanel * 0.5f), "it reaches back along the flick");
+        yield return new WaitForEndOfFrame();
+        UiCaptureUtility.Save("Temp/UIStates", "tap-effect-flick");
+        InputSystem.QueueStateEvent(m_Mouse, new MouseState { position = flickFrom + new Vector2(Screen.width * 0.48f, Screen.height * 0.18f) });
+        yield return new WaitForSeconds(TapTrail.LifeMs / 1000f + 0.15f);
+        Assert.That(trail.PointCount, Is.EqualTo(0), "the trail fades after the release");
+        // Held still, nothing new is laid: no trail.
+        yield return Press(screen);
+        Assert.That(trail.IsVisible, Is.False, "a tap without movement leaves no trail");
+        yield return new WaitForSeconds(TapRipple.DurationMs / 1000f + 0.2f);
+
         // 5. Turned off, a press shows nothing.
         TapEffectOverlay.Enabled = false;
         yield return Press(screen);

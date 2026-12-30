@@ -88,6 +88,7 @@ public sealed class TapEffectOverlay : MonoBehaviour
         root.style.right = 0;
         root.style.bottom = 0;
         m_Pool.Clear();
+        m_Trails.Clear();
         for (var i = 0; i < PoolSize; i++)
         {
             var ripple = new TapRipple();
@@ -98,29 +99,55 @@ public sealed class TapEffectOverlay : MonoBehaviour
 
     void Update()
     {
-        if (!Enabled || m_Root == null)
+        if (!Enabled || m_Root == null || m_Root.panel == null)
             return;
 #if ENABLE_INPUT_SYSTEM
         if (Touchscreen.current != null)
         {
             foreach (var touch in Touchscreen.current.touches)
-                if (touch.press.wasPressedThisFrame)
-                    SpawnAtScreen(touch.position.ReadValue());
+                Track(touch.touchId.ReadValue(), touch.press.wasPressedThisFrame, touch.press.isPressed, touch.position.ReadValue());
         }
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            SpawnAtScreen(Mouse.current.position.ReadValue());
+        if (Mouse.current != null)
+            Track(MouseKey, Mouse.current.leftButton.wasPressedThisFrame, Mouse.current.leftButton.isPressed, Mouse.current.position.ReadValue());
 #endif
     }
 
-    // Screen position (origin bottom left) → this panel's coordinates.
-    void SpawnAtScreen(Vector2 screen)
+    // One pointer: a ripple where it goes down, then a trail behind it while it stays down.
+    void Track(int key, bool pressedThisFrame, bool isPressed, Vector2 screen)
     {
-        var panel = m_Root.panel;
-        if (panel == null)
+        if (!isPressed && !pressedThisFrame)
             return;
-        var flipped = new Vector2(screen.x, Screen.height - screen.y);
-        Spawn(RuntimePanelUtils.ScreenToPanel(panel, flipped));
+        var point = ScreenToPanel(screen);
+        var trail = Trail(key);
+        if (pressedThisFrame)
+        {
+            Spawn(point);
+            trail.Begin(point);
+        }
+        else
+            trail.Extend(point);
     }
+
+    // Screen position (origin bottom left) → this panel's coordinates.
+    Vector2 ScreenToPanel(Vector2 screen) =>
+        RuntimePanelUtils.ScreenToPanel(m_Root.panel, new Vector2(screen.x, Screen.height - screen.y));
+
+    /// <summary>The key of the mouse's trail; touches use their touch id.</summary>
+    public const int MouseKey = -1;
+
+    /// <summary>The trail of one pointer, made the first time that pointer goes down.</summary>
+    public TapTrail Trail(int key)
+    {
+        if (!m_Trails.TryGetValue(key, out var trail))
+        {
+            trail = new TapTrail();
+            m_Root.Insert(0, trail); // under the ripples
+            m_Trails.Add(key, trail);
+        }
+        return trail;
+    }
+
+    readonly Dictionary<int, TapTrail> m_Trails = new Dictionary<int, TapTrail>();
 
     /// <summary>Plays a ripple at a point of this panel (for tests, and anything that wants one without a tap).</summary>
     public TapRipple Spawn(Vector2 panelPosition)
@@ -230,6 +257,118 @@ public sealed class TapRipple : VisualElement
             p.MoveTo(c + dir * (outer - length));
             p.LineTo(c + dir * outer);
             p.Stroke();
+        }
+    }
+}
+
+/// <summary>
+/// The trail behind one pointer while it is held down: every point fades out a short time after it was laid, so
+/// the trail is long when the pointer moves fast (a flick) and hardly there when it moves slowly. Drawn with
+/// Painter2D as a stroke that tapers towards its old end, a wide soft glow under a bright core, on panel time.
+/// </summary>
+public sealed class TapTrail : VisualElement
+{
+    public const long LifeMs = 220;
+    public const float Width = 14f;
+    const float MinStep = 3f;
+    static readonly Color Glow = new Color(0.58f, 0.95f, 0.9f, 1f);
+
+    struct Point
+    {
+        public Vector2 Position;
+        public float Age;
+        public bool Starts; // the first point of a stroke: not joined to the point before it
+    }
+
+    readonly List<Point> m_Points = new List<Point>();
+
+    public TapTrail()
+    {
+        pickingMode = PickingMode.Ignore;
+        style.position = Position.Absolute;
+        style.left = 0;
+        style.top = 0;
+        style.right = 0;
+        style.bottom = 0;
+        generateVisualContent += Draw;
+        schedule.Execute(timer =>
+        {
+            if (m_Points.Count == 0)
+                return;
+            for (var i = 0; i < m_Points.Count; i++)
+            {
+                var p = m_Points[i];
+                p.Age += timer.deltaTime;
+                m_Points[i] = p;
+            }
+            m_Points.RemoveAll(p => p.Age >= LifeMs);
+            MarkDirtyRepaint();
+        }).Every(16);
+    }
+
+    public int PointCount => m_Points.Count;
+    public bool IsVisible => m_Points.Count > 1;
+
+    /// <summary>The length of the strokes still showing, in panel units.</summary>
+    public float Length
+    {
+        get
+        {
+            var length = 0f;
+            for (var i = 1; i < m_Points.Count; i++)
+                if (!m_Points[i].Starts)
+                    length += Vector2.Distance(m_Points[i - 1].Position, m_Points[i].Position);
+            return length;
+        }
+    }
+
+    /// <summary>A new stroke: the pointer went down here.</summary>
+    public void Begin(Vector2 position)
+    {
+        m_Points.Add(new Point { Position = position, Starts = true });
+        MarkDirtyRepaint();
+    }
+
+    /// <summary>The pointer is still down, now here.</summary>
+    public void Extend(Vector2 position)
+    {
+        if (m_Points.Count > 0 && Vector2.Distance(m_Points[m_Points.Count - 1].Position, position) < MinStep)
+            return;
+        m_Points.Add(new Point { Position = position, Starts = m_Points.Count == 0 });
+        MarkDirtyRepaint();
+    }
+
+    void Draw(MeshGenerationContext context)
+    {
+        var p = context.painter2D;
+        p.lineCap = LineCap.Round;
+        for (var pass = 0; pass < 2; pass++)
+        {
+            for (var i = 1; i < m_Points.Count; i++)
+            {
+                var b = m_Points[i];
+                if (b.Starts)
+                    continue;
+                var a = m_Points[i - 1];
+                // 1 at the newest point, 0 where it is about to fade away.
+                var life = 1f - Mathf.Clamp01((a.Age + b.Age) * 0.5f / LifeMs);
+                if (life <= 0f)
+                    continue;
+                if (pass == 0)
+                {
+                    p.strokeColor = new Color(Glow.r, Glow.g, Glow.b, 0.3f * life);
+                    p.lineWidth = Width * (0.4f + 0.6f * life);
+                }
+                else
+                {
+                    p.strokeColor = new Color(Mathf.Lerp(Glow.r, 1f, life), Mathf.Lerp(Glow.g, 1f, life), Mathf.Lerp(Glow.b, 1f, life), life);
+                    p.lineWidth = Width * 0.35f * life + 0.5f;
+                }
+                p.BeginPath();
+                p.MoveTo(a.Position);
+                p.LineTo(b.Position);
+                p.Stroke();
+            }
         }
     }
 }
