@@ -371,6 +371,16 @@ public sealed class LauncherController : MonoBehaviour
         });
         content.Add(overlay);
         RefreshOverlay();
+        var tap = new Button { name = "menu-tap-effect" };
+        tap.AddToClassList("home-setting");
+        void RefreshTap() => tap.text = $"タップエフェクト　{(TapEffectOverlay.Enabled ? "ON" : "OFF")}";
+        Wire(tap, () =>
+        {
+            TapEffectOverlay.Enabled = !TapEffectOverlay.Enabled;
+            RefreshTap();
+        });
+        content.Add(tap);
+        RefreshTap();
         var reset = new Button { name = "menu-reset", text = "ホームのデータを初期化（ジェム・コイン・ミッション）" };
         reset.AddToClassList("home-setting");
         Wire(reset, () =>

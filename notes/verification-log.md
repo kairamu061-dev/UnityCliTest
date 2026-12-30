@@ -524,3 +524,27 @@
   - 縦画面のレイアウト
 - 実際の Play でも、ホーム・セリフ・演出のタブを確認し、`state-open-Adventure` でシーンを開けた（コンソールのエラー 0）
 - 全体: EditMode 41/41、PlayMode 12/12
+
+## 26. タップエフェクト（全シーン共通）
+
+- `TapEffectOverlay`: Play 開始時（AfterSceneLoad）に自分で作られ、DontDestroyOnLoad でシーンをまたいで残る専用パネル
+  - 並び順 900: ゲームの UI より上、デバッグ表示（1000）より下
+  - 中の要素はすべて PickingMode.Ignore なので、クリックは下の UI にそのまま届く
+  - タップは UI イベントではなく Input System（マウスの左ボタンとすべてのタッチ）から読むので、何もない場所でも出る
+  - 画面座標を上下反転してから `RuntimePanelUtils.ScreenToPanel` でパネルの座標にする
+- `TapRipple`: Painter2D で描く。リング（ぼかしの太い線＋白から水色に変わる細い線）、中心の光、外へ飛ぶ 7 本の火花
+  - 480 ms、パネル時間で進む
+  - 10 個を使い回す。連打で足りなくなったら一番古いものを使う
+- 設定ファイルは `Resources/TapEffect/`（`AgentScripts/setup-tap-effect.cs` でゲーム用の PanelSettings を複製し、並び順を 900 にした）
+- ホームのメニューに「タップエフェクト ON/OFF」を追加した
+- テスト: PlayMode `TapEffectTest`
+  - 自動で作られる、DontDestroyOnLoad、デバッグ表示より下
+  - Pick してもエフェクトには当たらない
+  - 再生されてから自分で消える
+  - 連打してもプールは増えない
+  - **テスト用の Input System マウスを追加して押すと、その位置に 1 つ出る**（画面 (251, 415) → パネル (431.4, 475.7)、波紋の位置 (431.0, 475.7)）
+  - OFF にすると出ない
+  - 別のシーンに移っても動く
+  - `HomeScreenTest` にメニューの ON/OFF の切り替えを追加
+- 実際の Play でも `state-tap-burst` で 6 個を時間をずらして出し、撮影して確認した（コンソールのエラー 0）
+- 全体: EditMode 41/41、PlayMode 13/13

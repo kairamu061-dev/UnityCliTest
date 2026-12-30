@@ -219,6 +219,17 @@ public class HomeScreenTest : RuntimeUITestFixture
         Assert.That(HomeSession.Gems, Is.EqualTo(HomeSession.StartGems));
         Assert.That(Q<Label>("gem-count").text, Is.EqualTo(HomeSession.StartGems.ToString("N0")));
         Assert.That(home.CurrentTab, Is.EqualTo(HomeTab.Menu), "and stays on the tab");
+        // The tap effect switch turns it off and on again, and its label follows.
+        var tapSwitch = Q<Button>("menu-tap-effect");
+        Assert.That(TapEffectOverlay.Enabled, Is.True);
+        Assert.That(tapSwitch.text, Does.EndWith("ON"));
+        simulate.Click(tapSwitch);
+        Step(16);
+        Assert.That(TapEffectOverlay.Enabled, Is.False);
+        Assert.That(tapSwitch.text, Does.EndWith("OFF"));
+        simulate.Click(tapSwitch);
+        Step(16);
+        Assert.That(TapEffectOverlay.Enabled, Is.True);
 
         // 10. A portrait phone (1080x1920, drawn into a texture): the column fills the whole width.
         var texture = new RenderTexture(1080, 1920, 0);
