@@ -1,0 +1,7 @@
+{
+    "name": "Game.Editor.Mannequin",
+    "rootNamespace": "",
+    "references": ["Game"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

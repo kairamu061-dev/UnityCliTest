@@ -1,0 +1,82 @@
+.app-root.mq-screen {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.mq-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.mq-header {
+    position: absolute;
+    left: var(--space-6);
+    top: var(--space-6);
+}
+
+.mq-panel {
+    position: absolute;
+    right: var(--space-6);
+    top: 50%;
+    translate: 0 -50%;
+    width: 300px;
+    padding: var(--space-4);
+    background-color: rgba(20, 23, 30, 0.82);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 12px;
+}
+
+.mq-panel__caption {
+    margin: var(--space-3) 0 var(--space-2) var(--space-1);
+}
+
+.mq-panel__list {
+    flex-direction: column;
+}
+
+.mq-panel__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.app-root .mq-button {
+    margin: 0 var(--space-2) var(--space-2) 0;
+    padding: var(--space-2) var(--space-3);
+    -unity-text-align: middle-center;
+}
+
+.app-root .mq-motion {
+    margin: 0 0 var(--space-2) 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-label);
+    -unity-text-align: middle-left;
+}
+
+.mq-swatch-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-right: var(--space-2);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.app-root .mq-swatch {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mq-footer {
+    position: absolute;
+    left: var(--space-6);
+    bottom: var(--space-6);
+}
+
+.mq-footer__info {
+    font-size: var(--font-body);
+    color: var(--color-text);
+    margin-bottom: var(--space-1);
+}

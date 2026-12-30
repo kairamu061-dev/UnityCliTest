@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Common/Tokens.uss" />
+    <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="Mannequin.uss" />
+    <ui:VisualElement name="screen" class="app-root mq-screen" picking-mode="Ignore">
+        <!-- The 3D view shows through. Dragging here turns the mannequin; the wheel zooms. -->
+        <ui:VisualElement name="mq-stage" class="mq-stage" />
+        <ui:VisualElement class="screen-header mq-header" picking-mode="Ignore">
+            <ui:Button name="back-button" text="戻る" class="back-button" />
+            <ui:Label text="3D マネキン" class="screen-title" picking-mode="Ignore" />
+            <ui:Label text="メッシュ・骨・モーションを全部コードで作ったキャラ" class="screen-subtitle" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="mq-panel" class="mq-panel">
+            <ui:Label text="モーション" class="caption mq-panel__caption" />
+            <ui:VisualElement name="mq-motions" class="mq-panel__list" />
+            <ui:Label text="色" class="caption mq-panel__caption" />
+            <ui:VisualElement name="mq-colors" class="mq-panel__row" />
+            <ui:Label text="カメラ" class="caption mq-panel__caption" />
+            <ui:VisualElement class="mq-panel__row">
+                <ui:Button name="mq-auto-rotate" text="自動回転" class="segmented-button mq-button" />
+                <ui:Button name="mq-reset-view" text="正面に戻す" class="segmented-button mq-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="mq-footer" picking-mode="Ignore">
+            <ui:Label name="mq-info" class="mq-footer__info" picking-mode="Ignore" />
+            <ui:Label text="ドラッグで回転・ホイールで拡大縮小" class="caption" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
