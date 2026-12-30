@@ -84,7 +84,7 @@ public class AdventureTest : RuntimeUITestFixture
         var picture = view.Slot.worldBound; // the slot: the layers inside it breathe and move
         var window = Q("adv-window").worldBound;
         Debug.Log($"[UI check] stage {stage} picture {picture} window {window} info {Q("adv-info").worldBound}");
-        Assert.That(picture.height, Is.EqualTo(stage.height * AdvCharacterView.HeightShare).Within(2f));
+        Assert.That(picture.height, Is.EqualTo(stage.height * view.HeightShare).Within(2f));
         Assert.That(picture.yMax, Is.EqualTo(stage.yMax).Within(2f));
         Assert.That(picture.y + picture.height * 0.45f, Is.LessThan(window.y), "the face (top 45% of the picture) stays above the window");
 

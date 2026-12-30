@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../Common/Tokens.uss" />
     <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../Common/Character.uss" />
     <ui:Style src="Adventure.uss" />
     <ui:VisualElement name="screen" class="app-root adv-screen">
         <!-- The stage: a tap anywhere on it finishes the text, or goes to the next line. -->

@@ -45,8 +45,8 @@ public sealed class AdvCharacterView
     public const long BlendMs = 150;
     public const float BreathPeriodMs = 3200f;
     public const float SwayPeriodMs = 5200f;
-    /// <summary>The picture's height as a share of the screen's.</summary>
-    public const float HeightShare = 0.96f;
+    /// <summary>The picture's height as a share of the stage's, unless set otherwise.</summary>
+    public const float DefaultHeightShare = 0.96f;
     static readonly Color DimTint = new Color(0.68f, 0.68f, 0.74f, 1f);
 
     readonly VisualElement m_Stage;
@@ -100,6 +100,17 @@ public sealed class AdvCharacterView
     public VisualElement ActionLayer => m_Action;
     public VisualElement IdleLayer => m_Idle;
     public VisualElement Image => m_Front;
+    /// <summary>The picture's height as a share of the stage's height (the home screen shows her smaller).</summary>
+    public float HeightShare
+    {
+        get => m_HeightShare;
+        set
+        {
+            m_HeightShare = value;
+            Layout();
+        }
+    }
+    float m_HeightShare = DefaultHeightShare;
 
     public void Dispose() => m_Tick.Pause();
 

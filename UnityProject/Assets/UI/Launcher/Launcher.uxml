@@ -1,15 +1,82 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="../Common/Tokens.uss" />
     <ui:Style src="../Common/Common.uss" />
+    <ui:Style src="../Common/Character.uss" />
     <ui:Style src="Launcher.uss" />
-    <ui:VisualElement name="screen" class="app-root launcher-screen">
-        <ui:VisualElement class="launcher-panel">
-            <ui:Label text="UNITY CLI VERIFICATION" class="caption" />
-            <ui:Label text="検証メニュー" class="screen-title" />
-            <ui:Label name="entry-count" class="screen-subtitle launcher-count" />
-            <ui:ScrollView name="entry-scroll" class="launcher-list">
-                <ui:VisualElement name="entry-list" />
-            </ui:ScrollView>
+    <!-- The home screen of a mobile game: a phone-shaped column (it fills a portrait screen; on a landscape one it
+         stands in the middle over the background), a top bar, five pages and the tab bar at the bottom. -->
+    <ui:VisualElement name="screen" class="app-root home-screen">
+        <ui:VisualElement name="home-backdrop" class="home-backdrop" picking-mode="Ignore" />
+        <ui:VisualElement name="home-column" class="home-column">
+            <ui:VisualElement name="home-topbar" class="home-topbar">
+                <ui:VisualElement class="home-player">
+                    <ui:VisualElement class="home-player__avatar"><ui:Label text="ゲ" class="home-player__avatar-label" /></ui:VisualElement>
+                    <ui:VisualElement>
+                        <ui:Label name="player-name" text="ゲスト" class="home-player__name" />
+                        <ui:Label name="player-level" text="Lv. 12" class="home-player__level" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="home-currencies">
+                    <ui:VisualElement class="home-currency">
+                        <ui:VisualElement class="home-currency__gem" />
+                        <ui:Label name="gem-count" class="home-currency__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="home-currency">
+                        <ui:VisualElement class="home-currency__coin" />
+                        <ui:Label name="coin-count" class="home-currency__value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="home-pages" class="home-pages">
+                <ui:ScrollView name="page-0" class="home-page" />
+                <ui:ScrollView name="page-1" class="home-page" />
+                <ui:VisualElement name="page-2" class="home-page home-page--home">
+                    <ui:VisualElement name="home-stage" class="home-stage">
+                        <ui:VisualElement name="char-slot" class="adv-char">
+                            <ui:VisualElement name="char-action" class="adv-char__layer" picking-mode="Ignore">
+                                <ui:VisualElement name="char-idle" class="adv-char__layer" picking-mode="Ignore">
+                                    <ui:VisualElement name="char-image-back" class="adv-char__image" picking-mode="Ignore" />
+                                    <ui:VisualElement name="char-image" class="adv-char__image" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="home-bubble" class="home-bubble home-bubble--hidden" picking-mode="Ignore" />
+                    <ui:Button name="home-banner" class="home-banner">
+                        <ui:Label text="イベント開催中" class="home-banner__tag" />
+                        <ui:Label text="流星群の夜" class="home-banner__title" />
+                        <ui:Label text="第1話「放課後の約束」を読もう" class="home-banner__text" />
+                    </ui:Button>
+                    <ui:VisualElement class="home-side">
+                        <ui:Button name="home-notice" class="home-side__button"><ui:Label text="お知らせ" /><ui:Label name="home-notice-badge" text="3" class="home-badge" /></ui:Button>
+                        <ui:Button name="home-missions" class="home-side__button"><ui:Label text="ミッション" /><ui:Label name="home-missions-badge" class="home-badge" /></ui:Button>
+                        <ui:Button name="home-gifts" class="home-side__button"><ui:Label text="プレゼント" /><ui:Label name="home-gifts-badge" class="home-badge" /></ui:Button>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="home-actions">
+                        <ui:Button name="home-go-story" text="ストーリー" class="home-action" />
+                        <ui:Button name="home-go-team" text="編成" class="home-action home-action--main" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ScrollView name="page-3" class="home-page" />
+                <ui:ScrollView name="page-4" class="home-page" />
+            </ui:VisualElement>
+            <ui:VisualElement name="home-tabbar" class="home-tabbar">
+                <ui:VisualElement name="tab-indicator" class="home-tabbar__indicator" picking-mode="Ignore" />
+                <ui:Button name="tab-0" class="home-tab"><HomeTabIcon kind="Unit" /><ui:Label text="ユニット" class="home-tab__label" /></ui:Button>
+                <ui:Button name="tab-1" class="home-tab"><HomeTabIcon kind="Story" /><ui:Label text="ストーリー" class="home-tab__label" /></ui:Button>
+                <ui:Button name="tab-2" class="home-tab home-tab--home"><HomeTabIcon kind="Home" /><ui:Label text="ホーム" class="home-tab__label" /></ui:Button>
+                <ui:Button name="tab-3" class="home-tab"><HomeTabIcon kind="Effects" /><ui:Label text="演出" class="home-tab__label" /></ui:Button>
+                <ui:Button name="tab-4" class="home-tab"><HomeTabIcon kind="Menu" /><ui:Label text="メニュー" class="home-tab__label" /></ui:Button>
+            </ui:VisualElement>
+            <!-- お知らせ / ミッション / プレゼント open in this sheet. -->
+            <ui:VisualElement name="home-sheet" class="home-sheet">
+                <ui:VisualElement name="home-sheet-backdrop" class="home-sheet__backdrop" />
+                <ui:VisualElement class="home-sheet__window">
+                    <ui:Label name="home-sheet-title" class="home-sheet__title" />
+                    <ui:ScrollView name="home-sheet-list" class="home-sheet__list" />
+                    <ui:Button name="home-sheet-close" text="閉じる" class="home-sheet__close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

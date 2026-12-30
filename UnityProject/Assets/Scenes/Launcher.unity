@@ -243,6 +243,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::LauncherController
   catalog: {fileID: 11400000, guid: 0cde9bb5efb5abb479bb939a248a1062, type: 2}
   clickSound: {fileID: 0}
+  homeBackground: {fileID: 21300000, guid: 0143be3c54f02924fa8a46d5c19c436a, type: 3}
+  homeCharacter:
+    name: "\u30DF\u30CA"
+    color: {r: 0.9411765, g: 0.54901963, b: 0.7058824, a: 1}
+    expressions:
+    - id: normal
+      image: {fileID: 21300000, guid: 30ad8004d95194742963d4745ae32505, type: 3}
+    - id: smile
+      image: {fileID: 21300000, guid: 767caebdc20964d4dac827f2dba68c7e, type: 3}
+    - id: surprised
+      image: {fileID: 21300000, guid: 17dd68465eb5e1f40a79a9a35c7e43ce, type: 3}
+    - id: angry
+      image: {fileID: 21300000, guid: 30db64a80c6386d4ebbcef87fb673895, type: 3}
+    - id: sad
+      image: {fileID: 21300000, guid: d796dfd4bf36ee743905c3c1c67ea9f0, type: 3}
 --- !u!4 &1257567676
 Transform:
   m_ObjectHideFlags: 0

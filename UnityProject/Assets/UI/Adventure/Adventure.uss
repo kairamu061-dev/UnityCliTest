@@ -21,31 +21,6 @@
     -unity-background-scale-mode: scale-and-crop;
 }
 
-/* ---- Character: sizes and the horizontal place come from code (AdvCharacterView) ---- */
-.adv-char {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-}
-
-.adv-char__layer {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    /* Every motion pivots at the feet. */
-    transform-origin: 50% 100%;
-}
-
-.adv-char__image {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    -unity-background-scale-mode: scale-to-fit;
-}
 
 .adv-flash {
     position: absolute;
